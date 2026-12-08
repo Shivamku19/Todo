@@ -9,6 +9,7 @@ import TaskStats from "./component/TaskStats";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
+import { getDueDateStatus } from "./utils/dateUtils";
 import { ToastProvider } from "./context/ToastContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import "./App.css";
@@ -60,6 +61,8 @@ function AppContent() {
     active: todoItems.filter((t) => !t.completed).length,
     completed: todoItems.filter((t) => t.completed).length,
     starred: todoItems.filter((t) => t.isPinned).length,
+    today: todoItems.filter((t) => getDueDateStatus(t.dueDate, t.completed, t.dueTime)?.type === "today").length,
+    overdue: todoItems.filter((t) => getDueDateStatus(t.dueDate, t.completed, t.dueTime)?.type === "overdue").length,
   };
 
   useEffect(() => {
@@ -71,6 +74,12 @@ function AppContent() {
     if (filter === "active" && item.completed) return false;
     if (filter === "completed" && !item.completed) return false;
     if (filter === "starred" && !item.isPinned) return false;
+    if (filter === "today" && getDueDateStatus(item.dueDate, item.completed, item.dueTime)?.type !== "today") {
+      return false;
+    }
+    if (filter === "overdue" && getDueDateStatus(item.dueDate, item.completed, item.dueTime)?.type !== "overdue") {
+      return false;
+    }
     if (selectedCategory && item.category !== selectedCategory) {
       return false;
     }

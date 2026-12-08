@@ -30,6 +30,8 @@ function TaskFilters({
     { key: 'active', label: 'Active', count: counts.active },
     { key: 'completed', label: 'Completed', count: counts.completed },
     { key: 'starred', label: 'Starred', count: counts.starred || 0 },
+    { key: 'today', label: 'Today', count: counts.today || 0 },
+    { key: 'overdue', label: 'Overdue', count: counts.overdue || 0, highlightDanger: true },
   ];
 
   const allCompleted = counts.all > 0 && counts.all === counts.completed;
@@ -37,18 +39,20 @@ function TaskFilters({
   return (
     <div className="task-filters-section my-3">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div className="d-flex gap-1" role="group" aria-label="Task status filters">
+        <div className="d-flex gap-1 flex-wrap" role="group" aria-label="Task status filters">
           {filters.map((f) => {
             const isActive = currentFilter === f.key;
+            const inactiveClass = f.highlightDanger && f.count > 0 ? 'btn-outline-danger' : 'btn-outline-secondary';
+            const activeClass = f.highlightDanger ? 'btn-danger' : 'btn-primary';
             return (
               <button
                 key={f.key}
                 type="button"
-                className={`btn btn-sm ${isActive ? 'btn-primary' : 'btn-outline-secondary'} d-inline-flex align-items-center gap-1`}
+                className={`btn btn-sm ${isActive ? activeClass : inactiveClass} d-inline-flex align-items-center gap-1`}
                 onClick={() => onFilterChange(f.key)}
               >
                 <span>{f.label}</span>
-                <span className={`badge ${isActive ? 'bg-white text-primary' : 'bg-secondary text-white'} rounded-pill`}>
+                <span className={`badge ${isActive ? 'bg-white text-dark' : f.highlightDanger && f.count > 0 ? 'bg-danger text-white' : 'bg-secondary text-white'} rounded-pill`}>
                   {f.count}
                 </span>
               </button>
