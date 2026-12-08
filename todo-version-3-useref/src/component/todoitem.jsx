@@ -48,6 +48,7 @@ function Todoitem({
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(todoname);
   const [editedDate, setEditedDate] = useState(tododate);
+  const [editedTime, setEditedTime] = useState(item?.dueTime || "");
   const [editedDesc, setEditedDesc] = useState(item?.description || "");
   const [showSubtasks, setShowSubtasks] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
@@ -58,7 +59,7 @@ function Todoitem({
   const completedSubtasks = subtasks.filter((s) => s.completed).length;
   const totalSubtasks = subtasks.length;
 
-  const dueStatus = getDueDateStatus(tododate, isCompleted);
+  const dueStatus = getDueDateStatus(tododate, isCompleted, item?.dueTime);
 
   const handleSave = () => {
     const trimmed = editedName.trim();
@@ -66,6 +67,7 @@ function Todoitem({
       onupdateclk(targetIdentifier, {
         name: trimmed,
         dueDate: editedDate,
+        dueTime: editedTime,
         description: editedDesc.trim(),
       });
     }
@@ -75,6 +77,7 @@ function Todoitem({
   const handleCancel = () => {
     setEditedName(todoname);
     setEditedDate(tododate);
+    setEditedTime(item?.dueTime || "");
     setEditedDesc(item?.description || "");
     setIsEditing(false);
   };
@@ -92,7 +95,7 @@ function Todoitem({
     return (
       <div className="todo-item-card container my-2 p-2 rounded border-primary" role="listitem">
         <div className="row kg-row align-items-center g-2">
-          <div className="col-md-5 col-12">
+          <div className="col-md-4 col-12">
             <input
               type="text"
               className="form-control form-control-sm"
@@ -103,16 +106,27 @@ function Todoitem({
               placeholder="Task name"
             />
           </div>
-          <div className="col-md-4 col-7">
+          <div className="col-md-3 col-6">
             <input
               type="date"
               className="form-control form-control-sm"
               value={editedDate}
               onChange={(e) => setEditedDate(e.target.value)}
               onKeyDown={handleKeyDown}
+              aria-label="Edit due date"
             />
           </div>
-          <div className="col-md-3 col-5 text-end d-flex justify-content-end gap-1">
+          <div className="col-md-2 col-6">
+            <input
+              type="time"
+              className="form-control form-control-sm"
+              value={editedTime}
+              onChange={(e) => setEditedTime(e.target.value)}
+              onKeyDown={handleKeyDown}
+              aria-label="Edit due time"
+            />
+          </div>
+          <div className="col-md-3 col-12 text-end d-flex justify-content-end gap-1">
             <button
               type="button"
               className="btn btn-sm btn-success d-inline-flex align-items-center"

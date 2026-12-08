@@ -98,7 +98,9 @@ function AppContent() {
     if (sortBy === "dueDate") {
       if (!a.dueDate) return 1;
       if (!b.dueDate) return -1;
-      return new Date(a.dueDate) - new Date(b.dueDate);
+      const dateA = `${a.dueDate}T${a.dueTime || "23:59"}`;
+      const dateB = `${b.dueDate}T${b.dueTime || "23:59"}`;
+      return dateA.localeCompare(dateB);
     }
     if (sortBy === "priority") {
       const priorityWeight = { urgent: 4, high: 3, medium: 2, low: 1 };

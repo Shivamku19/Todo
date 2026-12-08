@@ -7,6 +7,7 @@ function Item1({ onnewitem }) {
   const context = useTodo();
   const todonameelement = useRef();
   const duedateelement = useRef();
+  const duetimeelement = useRef();
   const [priority, setPriority] = useState(PRIORITY_LEVELS.MEDIUM);
   const [category, setCategory] = useState("General");
   const [tags, setTags] = useState([]);
@@ -35,15 +36,18 @@ function Item1({ onnewitem }) {
     if (event) event.preventDefault();
     const todoname = todonameelement.current.value.trim();
     const duedate = duedateelement.current.value;
+    const duetime = duetimeelement.current ? duetimeelement.current.value : "";
 
     if (!todoname) return;
 
     todonameelement.current.value = "";
     duedateelement.current.value = "";
+    if (duetimeelement.current) duetimeelement.current.value = "";
 
     const newItemData = {
       name: todoname,
       dueDate: duedate,
+      dueTime: duetime,
       priority,
       category,
       tags,
@@ -84,15 +88,25 @@ function Item1({ onnewitem }) {
           </button>
         </div>
         <div className="row g-2 align-items-center">
-          <div className="col-md-4 col-12">
+          <div className="col-md-3 col-7">
             <input
               type="date"
               className="inputdate form-control form-control-sm"
               ref={duedateelement}
               title="Due date"
+              aria-label="Due date"
             />
           </div>
-          <div className="col-md-4 col-6">
+          <div className="col-md-3 col-5">
+            <input
+              type="time"
+              className="form-control form-control-sm"
+              ref={duetimeelement}
+              title="Due time (optional)"
+              aria-label="Due time"
+            />
+          </div>
+          <div className="col-md-3 col-6">
             <select
               className="form-select form-select-sm"
               value={priority}
@@ -106,7 +120,7 @@ function Item1({ onnewitem }) {
               ))}
             </select>
           </div>
-          <div className="col-md-4 col-6">
+          <div className="col-md-3 col-6">
             <select
               className="form-select form-select-sm"
               value={category}
