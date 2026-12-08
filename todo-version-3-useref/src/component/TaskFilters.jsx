@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RiDatabase2Line, RiBarChartBoxLine, RiPrinterLine } from "react-icons/ri";
+import { RiDatabase2Line, RiBarChartBoxLine, RiPrinterLine, RiFilterOffLine } from "react-icons/ri";
 import DataBackupModal from "./DataBackupModal";
 import ConfirmModal from "./ConfirmModal";
 import ProductivityStatsModal from "./ProductivityStatsModal";
@@ -9,6 +9,9 @@ function TaskFilters({
   currentFilter,
   onFilterChange,
   counts,
+  visibleCount = 0,
+  hasActiveFilters = false,
+  onResetFilters,
   onClearCompleted,
   onToggleAll,
   sortBy,
@@ -179,6 +182,24 @@ function TaskFilters({
               onClick={() => onSelectTag(null)}
             >
               Clear tag filter
+            </button>
+          )}
+        </div>
+      )}
+
+      {hasActiveFilters && counts.all > 0 && (
+        <div className="d-flex align-items-center justify-content-between gap-2 mt-2 pt-2 border-top small">
+          <span className="text-muted">
+            Showing <strong>{visibleCount}</strong> of <strong>{counts.all}</strong> tasks
+          </span>
+          {onResetFilters && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary py-0 px-2 d-inline-flex align-items-center gap-1"
+              onClick={onResetFilters}
+            >
+              <RiFilterOffLine size={14} />
+              <span>Reset all filters</span>
             </button>
           )}
         </div>

@@ -123,6 +123,19 @@ function AppContent() {
     return 0;
   });
 
+  const hasActiveFilters =
+    filter !== "all" ||
+    Boolean(searchQuery.trim()) ||
+    Boolean(selectedTag) ||
+    Boolean(selectedCategory);
+
+  const handleResetFilters = () => {
+    setFilter("all");
+    setSearchQuery("");
+    setSelectedTag(null);
+    setSelectedCategory(null);
+  };
+
   return (
     <div className="todo-container container py-4">
       <Header onOpenShortcuts={() => setIsShortcutsOpen(true)} />
@@ -133,6 +146,9 @@ function AppContent() {
         currentFilter={filter}
         onFilterChange={setFilter}
         counts={counts}
+        visibleCount={sortedItems.length}
+        hasActiveFilters={hasActiveFilters}
+        onResetFilters={handleResetFilters}
         onClearCompleted={clearCompleted}
         onToggleAll={toggleAllCompleted}
         sortBy={sortBy}
