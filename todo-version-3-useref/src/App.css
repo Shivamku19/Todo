@@ -187,6 +187,28 @@ body {
   cursor: not-allowed;
 }
 
+.drag-handle {
+  cursor: grab;
+  opacity: 0.4;
+  transition: opacity var(--transition-speed);
+  display: inline-flex;
+  align-items: center;
+}
+
+.todo-item-card:hover .drag-handle {
+  opacity: 0.85;
+}
+
+.todo-item-card.dragging-item {
+  opacity: 0.5;
+  cursor: grabbing;
+}
+
+.todo-item-card.drag-over-item {
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25);
+}
+
 .todo-item-card.completed-item {
   background-color: #f8fafc;
   opacity: 0.85;

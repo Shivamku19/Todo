@@ -55,6 +55,18 @@ export function todoReducer(state, action) {
       return newState;
     }
 
+    case TODO_ACTIONS.REORDER_ITEMS: {
+      const { sourceId, targetId } = action.payload || {};
+      if (!sourceId || !targetId || sourceId === targetId) return state;
+      const sourceIndex = state.findIndex((item) => (item.id ? item.id === sourceId : item.name === sourceId));
+      const targetIndex = state.findIndex((item) => (item.id ? item.id === targetId : item.name === targetId));
+      if (sourceIndex === -1 || targetIndex === -1) return state;
+      const newState = [...state];
+      const [movedItem] = newState.splice(sourceIndex, 1);
+      newState.splice(targetIndex, 0, movedItem);
+      return newState;
+    }
+
     case TODO_ACTIONS.TOGGLE_ITEM: {
       const targetId = action.payload.id || action.payload.name;
       return state.map((item) => {

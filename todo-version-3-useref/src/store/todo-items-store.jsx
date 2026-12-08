@@ -128,6 +128,13 @@ export const TodoItemsContextProvider = ({ children }) => {
     });
   };
 
+  const reorderItems = (sourceId, targetId) => {
+    dispatch({
+      type: TODO_ACTIONS.REORDER_ITEMS,
+      payload: { sourceId, targetId },
+    });
+  };
+
   const duplicateItem = (idOrName) => {
     dispatch({
       type: TODO_ACTIONS.DUPLICATE_ITEM,
@@ -219,6 +226,7 @@ export const TodoItemsContextProvider = ({ children }) => {
         restoreItem,
         moveItemUp,
         moveItemDown,
+        reorderItems,
         toggleItem,
         togglePinItem,
         duplicateItem,

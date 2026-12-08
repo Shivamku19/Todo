@@ -16,6 +16,7 @@ import {
   RiStarFill,
   RiFileCopyLine,
   RiTimerLine,
+  RiDraggable,
 } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
 import ConfirmModal from "./ConfirmModal";
@@ -33,6 +34,14 @@ function Todoitem({
   onupdateclk,
   canMoveUp = false,
   canMoveDown = false,
+  allowDrag = false,
+  isDragging = false,
+  isDragOver = false,
+  onDragStart,
+  onDragOver,
+  onDragLeave,
+  onDrop,
+  onDragEnd,
   selectedTag = null,
   onSelectTag,
   selectedCategory = null,
@@ -275,9 +284,27 @@ function Todoitem({
   }
 
   return (
-    <div className={`todo-item-card container my-2 p-2 rounded ${isCompleted ? 'completed-item' : ''} ${item?.isPinned ? 'pinned-item' : ''}`} role="listitem">
+    <div
+      className={`todo-item-card container my-2 p-2 rounded ${isCompleted ? 'completed-item' : ''} ${item?.isPinned ? 'pinned-item' : ''} ${isDragging ? 'dragging-item' : ''} ${isDragOver ? 'drag-over-item' : ''}`}
+      role="listitem"
+      draggable={allowDrag}
+      onDragStart={allowDrag ? onDragStart : undefined}
+      onDragOver={allowDrag ? onDragOver : undefined}
+      onDragLeave={allowDrag ? onDragLeave : undefined}
+      onDrop={allowDrag ? onDrop : undefined}
+      onDragEnd={allowDrag ? onDragEnd : undefined}
+    >
       <div className="row kg-row align-items-center">
         <div className="col-1 text-center d-flex align-items-center justify-content-center">
+          {allowDrag && (
+            <span
+              className="drag-handle text-muted me-1"
+              title="Drag to reorder"
+              aria-hidden="true"
+            >
+              <RiDraggable size={15} />
+            </span>
+          )}
           {(canMoveUp || canMoveDown) && (
             <div className="d-flex flex-column me-1 reorder-btns">
               <button
