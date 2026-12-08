@@ -7,8 +7,11 @@ import {
   RiStarFill,
 } from "react-icons/ri";
 import { getLocalDateString } from "../utils/dateUtils";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
+  useEscapeKey(isOpen, onClose);
+
   if (!isOpen) return null;
 
   const total = todoItems.length;

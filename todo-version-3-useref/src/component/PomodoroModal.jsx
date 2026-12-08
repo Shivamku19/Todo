@@ -9,6 +9,7 @@ import {
 import { useTodo } from "../store/todo-context";
 import { useToast } from "../context/toast-context";
 import { playTimerAlarmSound } from "../utils/soundEffects";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 const MODES = {
   WORK: { label: "Work Focus", duration: 25 * 60, color: "primary" },
@@ -23,6 +24,8 @@ function PomodoroModal({ isOpen, onClose, task }) {
   const [modeKey, setModeKey] = useState("WORK");
   const [timeLeft, setTimeLeft] = useState(MODES.WORK.duration);
   const [isRunning, setIsRunning] = useState(false);
+
+  useEscapeKey(isOpen, onClose);
 
   const activeMode = MODES[modeKey];
 

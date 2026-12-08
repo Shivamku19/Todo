@@ -1,4 +1,5 @@
 import { RiAlertLine } from "react-icons/ri";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 function ConfirmModal({
   isOpen,
@@ -9,6 +10,8 @@ function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  useEscapeKey(isOpen, onCancel);
+
   if (!isOpen) return null;
 
   return (

@@ -14,14 +14,44 @@ import { ToastProvider } from "./context/ToastContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import "./App.css";
 
+const FILTER_STORAGE_KEY = "todo_filter_pref_v1";
+const SORT_STORAGE_KEY = "todo_sort_pref_v1";
+const VALID_FILTERS = ["all", "active", "completed", "starred", "today", "overdue"];
+const VALID_SORTS = ["default", "manual", "dueDate", "priority", "name"];
+
+function getStoredPref(key, validValues, fallback) {
+  try {
+    const val = localStorage.getItem(key);
+    return validValues.includes(val) ? val : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function AppContent() {
   const { todoItems, clearAll, clearCompleted, toggleAllCompleted } = useTodo();
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState(() => getStoredPref(FILTER_STORAGE_KEY, VALID_FILTERS, "all"));
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("default");
+  const [sortBy, setSortBy] = useState(() => getStoredPref(SORT_STORAGE_KEY, VALID_SORTS, "default"));
   const [selectedTag, setSelectedTag] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FILTER_STORAGE_KEY, filter);
+    } catch {
+      // ignore storage errors
+    }
+  }, [filter]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SORT_STORAGE_KEY, sortBy);
+    } catch {
+      // ignore storage errors
+    }
+  }, [sortBy]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {

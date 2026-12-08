@@ -4,6 +4,7 @@ import { useTodo } from "../store/todo-context";
 import { useToast } from "../context/toast-context";
 import { getLocalDateString } from "../utils/dateUtils";
 import { convertTodosToCsv } from "../utils/exportUtils";
+import { useEscapeKey } from "../hooks/useEscapeKey";
 
 function triggerDownload(content, mimeType, filename) {
   const blob = new Blob([content], { type: mimeType });
@@ -22,6 +23,8 @@ function DataBackupModal({ isOpen, onClose }) {
   const { showToast } = useToast();
   const fileInputRef = useRef(null);
   const [replaceExisting, setReplaceExisting] = useState(false);
+
+  useEscapeKey(isOpen, onClose);
 
   if (!isOpen) return null;
 
