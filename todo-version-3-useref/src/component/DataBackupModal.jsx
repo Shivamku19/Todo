@@ -1,7 +1,21 @@
 import { useState, useRef } from "react";
-import { RiDownload2Line, RiUpload2Line, RiCloseLine, RiFileTextLine } from "react-icons/ri";
+import { RiDownload2Line, RiUpload2Line, RiFileTextLine, RiFileExcel2Line } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
 import { useToast } from "../context/toast-context";
+import { getLocalDateString } from "../utils/dateUtils";
+import { convertTodosToCsv } from "../utils/exportUtils";
+
+function triggerDownload(content, mimeType, filename) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
 
 function DataBackupModal({ isOpen, onClose }) {
   const { todoItems, importTodos } = useTodo();
@@ -14,20 +28,24 @@ function DataBackupModal({ isOpen, onClose }) {
   const handleExport = () => {
     try {
       const dataStr = JSON.stringify(todoItems, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const today = new Date().toISOString().split("T")[0];
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `todo-backup-${today}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      if (showToast) showToast("Tasks exported successfully!", "success");
+      const today = getLocalDateString();
+      triggerDownload(dataStr, "application/json", `todo-backup-${today}.json`);
+      if (showToast) showToast("Tasks exported as JSON successfully!", "success");
     } catch (err) {
       console.error("Export error:", err);
       if (showToast) showToast("Failed to export tasks", "danger");
+    }
+  };
+
+  const handleExportCsv = () => {
+    try {
+      const csvStr = convertTodosToCsv(todoItems);
+      const today = getLocalDateString();
+      triggerDownload(csvStr, "text/csv;charset=utf-8;", `todo-tasks-${today}.csv`);
+      if (showToast) showToast("Tasks exported as CSV successfully!", "success");
+    } catch (err) {
+      console.error("CSV export error:", err);
+      if (showToast) showToast("Failed to export CSV", "danger");
     }
   };
 
@@ -81,17 +99,28 @@ function DataBackupModal({ isOpen, onClose }) {
             <div className="mb-4">
               <h6 className="fw-semibold">Export Tasks</h6>
               <p className="text-muted small mb-2">
-                Download your current tasks ({todoItems.length} items) as a JSON backup file.
+                Download your current tasks ({todoItems.length} items) as a JSON backup or CSV spreadsheet.
               </p>
-              <button
-                type="button"
-                className="btn btn-outline-primary d-inline-flex align-items-center gap-2"
-                onClick={handleExport}
-                disabled={todoItems.length === 0}
-              >
-                <RiDownload2Line size={18} />
-                <span>Export JSON Backup</span>
-              </button>
+              <div className="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn btn-outline-primary d-inline-flex align-items-center gap-2"
+                  onClick={handleExport}
+                  disabled={todoItems.length === 0}
+                >
+                  <RiDownload2Line size={18} />
+                  <span>Export JSON Backup</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-success d-inline-flex align-items-center gap-2"
+                  onClick={handleExportCsv}
+                  disabled={todoItems.length === 0}
+                >
+                  <RiFileExcel2Line size={18} />
+                  <span>Export CSV</span>
+                </button>
+              </div>
             </div>
 
             <hr />
