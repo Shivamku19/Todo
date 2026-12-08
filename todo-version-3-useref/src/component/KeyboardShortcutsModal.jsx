@@ -1,4 +1,4 @@
-import { RiKeyboardLine, RiCloseLine } from "react-icons/ri";
+import { RiKeyboardLine } from "react-icons/ri";
 
 function KeyboardShortcutsModal({ isOpen, onClose }) {
   if (!isOpen) return null;
@@ -40,7 +40,7 @@ function KeyboardShortcutsModal({ isOpen, onClose }) {
                   className="list-group-item d-flex justify-content-between align-items-center px-4 py-3"
                 >
                   <span className="text-secondary">{s.description}</span>
-                  <kbd className="bg-light text-dark border px-2 py-1 rounded shadow-sm fw-bold">
+                  <kbd className="bg-body-secondary text-body border px-2 py-1 rounded shadow-sm fw-bold">
                     {s.key}
                   </kbd>
                 </li>

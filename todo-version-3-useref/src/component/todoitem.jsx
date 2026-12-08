@@ -421,7 +421,7 @@ function Todoitem({
                   className={`badge border small ${
                     selectedTag === tag
                       ? "bg-primary text-white border-primary"
-                      : "bg-light text-secondary"
+                      : "bg-body-secondary text-body-secondary"
                   }`}
                   style={{ cursor: onSelectTag ? "pointer" : "default" }}
                   onClick={() => onSelectTag && onSelectTag(tag)}

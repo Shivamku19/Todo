@@ -4,7 +4,7 @@ function TaskStats({ total, completed }) {
   const percentage = Math.round((completed / total) * 100);
 
   return (
-    <div className="task-stats-card p-3 my-3 bg-light rounded border shadow-sm">
+    <div className="task-stats-card p-3 my-3 bg-body-tertiary rounded border shadow-sm">
       <div className="d-flex justify-content-between align-items-center mb-1">
         <span className="small fw-semibold text-secondary">Task Progress</span>
         <span className="small fw-bold text-primary">{percentage}% completed</span>

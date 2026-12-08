@@ -90,9 +90,9 @@ function PomodoroModal({ isOpen, onClose, task }) {
 
           <div className="modal-body text-center p-4">
             {task && (
-              <div className="mb-3 px-3 py-2 bg-light rounded text-truncate">
+              <div className="mb-3 px-3 py-2 bg-body-tertiary border rounded text-truncate">
                 <span className="small text-muted d-block">Current Task</span>
-                <span className="fw-semibold text-dark">{task.name}</span>
+                <span className="fw-semibold text-body">{task.name}</span>
                 {task.pomodoros > 0 && (
                   <span className="badge bg-danger text-white ms-2">
                     🍅 {task.pomodoros} completed

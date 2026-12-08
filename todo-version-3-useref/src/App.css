@@ -312,6 +312,43 @@ body {
   color: #fde68a;
 }
 
+[data-bs-theme="dark"] .category-tag {
+  background-color: #334155;
+  color: #cbd5e1;
+}
+
+[data-bs-theme="dark"] .priority-urgent {
+  background-color: #7f1d1d;
+  color: #fecaca;
+}
+
+[data-bs-theme="dark"] .priority-high {
+  background-color: #7c2d12;
+  color: #fed7aa;
+}
+
+[data-bs-theme="dark"] .priority-medium {
+  background-color: #78350f;
+  color: #fde68a;
+}
+
+[data-bs-theme="dark"] .priority-low {
+  background-color: #0c4a6e;
+  color: #bae6fd;
+}
+
+[data-bs-theme="dark"] .due-overdue {
+  background-color: rgba(220, 38, 38, 0.16);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+[data-bs-theme="dark"] .due-today {
+  background-color: rgba(217, 119, 6, 0.16);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
 .due-date-pill {
   font-size: 0.75rem;
   display: inline-flex;

@@ -68,7 +68,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
             {/* Top Stat Cards */}
             <div className="row g-3 mb-4">
               <div className="col-md-3 col-6">
-                <div className="p-3 rounded bg-light border text-center h-100">
+                <div className="p-3 rounded bg-body-tertiary border text-center h-100">
                   <div className="text-muted small">Completion Rate</div>
                   <div className="fs-3 fw-bold text-success my-1">{completionRate}%</div>
                   <div className="small text-muted">{completed}/{total} done · {active} active</div>
@@ -76,7 +76,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
               </div>
 
               <div className="col-md-3 col-6">
-                <div className="p-3 rounded bg-light border text-center h-100">
+                <div className="p-3 rounded bg-body-tertiary border text-center h-100">
                   <div className="text-muted small">Focus Time</div>
                   <div className="fs-3 fw-bold text-danger my-1">🍅 {totalPomodoros}</div>
                   <div className="small text-muted">~{focusHours} hrs ({totalFocusMinutes}m)</div>
@@ -84,7 +84,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
               </div>
 
               <div className="col-md-3 col-6">
-                <div className="p-3 rounded bg-light border text-center h-100">
+                <div className="p-3 rounded bg-body-tertiary border text-center h-100">
                   <div className="text-muted small">Subtasks Progress</div>
                   <div className="fs-3 fw-bold text-primary my-1">{subtaskRate}%</div>
                   <div className="small text-muted">{completedSubtasks}/{allSubtasks.length} items</div>
@@ -92,7 +92,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
               </div>
 
               <div className="col-md-3 col-6">
-                <div className="p-3 rounded bg-light border text-center h-100">
+                <div className="p-3 rounded bg-body-tertiary border text-center h-100">
                   <div className="text-muted small">Starred / Pinned</div>
                   <div className="fs-3 fw-bold text-warning my-1">⭐ {pinnedCount}</div>
                   <div className="small text-muted">High priority focus</div>
@@ -107,13 +107,13 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
                 <span className="small">
                   <strong>Attention needed:</strong> You have {overdueCount > 0 && <span className="text-danger fw-bold">{overdueCount} overdue</span>}
                   {overdueCount > 0 && dueTodayCount > 0 && " and "}
-                  {dueTodayCount > 0 && <span className="text-dark fw-bold">{dueTodayCount} due today</span>}.
+                  {dueTodayCount > 0 && <span className="fw-bold">{dueTodayCount} due today</span>}.
                 </span>
               </div>
             )}
 
             {/* Priority Distribution */}
-            <div className="card border-0 bg-light p-3 mb-3">
+            <div className="card border-0 bg-body-tertiary p-3 mb-3">
               <h6 className="fw-bold mb-3 d-flex align-items-center gap-2">
                 <RiCheckDoubleLine size={18} className="text-primary" />
                 Tasks by Priority
