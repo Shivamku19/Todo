@@ -7,7 +7,7 @@ import {
   RiVolumeUpLine,
   RiVolumeMuteLine,
 } from "react-icons/ri";
-import { useTheme } from "../context/ThemeContext";
+import { useTheme } from "../context/theme-context";
 import { isSoundEnabled, setSoundEnabled } from "../utils/soundEffects";
 
 function Header({ onOpenShortcuts }) {

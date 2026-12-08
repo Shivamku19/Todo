@@ -6,8 +6,8 @@ import {
   RiCloseLine,
   RiTimerLine,
 } from "react-icons/ri";
-import { useTodo } from "../store/todo-items-store";
-import { useToast } from "../context/ToastContext";
+import { useTodo } from "../store/todo-context";
+import { useToast } from "../context/toast-context";
 import { playTimerAlarmSound } from "../utils/soundEffects";
 
 const MODES = {

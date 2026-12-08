@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { RiAddCircleFill } from "react-icons/ri";
-import { useTodo } from "../store/todo-items-store";
+import { useTodo } from "../store/todo-context";
 import { PRIORITY_LEVELS, DEFAULT_CATEGORIES } from "../models/todo";
 
 function Item1({ onnewitem }) {

@@ -3,7 +3,7 @@ import { RiDatabase2Line, RiBarChartBoxLine, RiPrinterLine } from "react-icons/r
 import DataBackupModal from "./DataBackupModal";
 import ConfirmModal from "./ConfirmModal";
 import ProductivityStatsModal from "./ProductivityStatsModal";
-import { useTodo } from "../store/todo-items-store";
+import { useTodo } from "../store/todo-context";
 
 function TaskFilters({
   currentFilter,

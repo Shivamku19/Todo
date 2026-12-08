@@ -70,7 +70,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
                 <div className="p-3 rounded bg-light border text-center h-100">
                   <div className="text-muted small">Completion Rate</div>
                   <div className="fs-3 fw-bold text-success my-1">{completionRate}%</div>
-                  <div className="small text-muted">{completed}/{total} tasks done</div>
+                  <div className="small text-muted">{completed}/{total} done · {active} active</div>
                 </div>
               </div>
 

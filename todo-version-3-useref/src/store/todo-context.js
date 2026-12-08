@@ -1,0 +1,30 @@
+import { createContext, useContext } from 'react';
+
+export const TodoItemsContext = createContext({
+  todoItems: [],
+  addNewItem: () => {},
+  deleteItem: () => {},
+  restoreItem: () => {},
+  moveItemUp: () => {},
+  moveItemDown: () => {},
+  toggleItem: () => {},
+  togglePinItem: () => {},
+  duplicateItem: () => {},
+  incrementPomodoro: () => {},
+  updateItem: () => {},
+  clearAll: () => {},
+  clearCompleted: () => {},
+  toggleAllCompleted: () => {},
+  addSubtask: () => {},
+  toggleSubtask: () => {},
+  deleteSubtask: () => {},
+  importTodos: () => {},
+});
+
+export const useTodo = () => {
+  const context = useContext(TodoItemsContext);
+  if (!context) {
+    throw new Error('useTodo must be used within a TodoItemsContextProvider');
+  }
+  return context;
+};

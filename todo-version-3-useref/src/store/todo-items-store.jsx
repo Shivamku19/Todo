@@ -1,29 +1,9 @@
-import { createContext, useContext, useReducer, useEffect } from 'react';
+import { useReducer, useEffect } from 'react';
 import { todoReducer } from './todo-reducer';
 import { TODO_ACTIONS } from './todo-action-types';
 import { createTodoItem, PRIORITY_LEVELS } from '../models/todo';
-import { useToast } from '../context/ToastContext';
-
-export const TodoItemsContext = createContext({
-  todoItems: [],
-  addNewItem: () => {},
-  deleteItem: () => {},
-  restoreItem: () => {},
-  moveItemUp: () => {},
-  moveItemDown: () => {},
-  toggleItem: () => {},
-  togglePinItem: () => {},
-  duplicateItem: () => {},
-  incrementPomodoro: () => {},
-  updateItem: () => {},
-  clearAll: () => {},
-  clearCompleted: () => {},
-  toggleAllCompleted: () => {},
-  addSubtask: () => {},
-  toggleSubtask: () => {},
-  deleteSubtask: () => {},
-  importTodos: () => {},
-});
+import { useToast } from '../context/toast-context';
+import { TodoItemsContext } from './todo-context';
 
 const STORAGE_KEY = 'todo_items_storage_v1';
 
@@ -255,12 +235,4 @@ export const TodoItemsContextProvider = ({ children }) => {
       {children}
     </TodoItemsContext.Provider>
   );
-};
-
-export const useTodo = () => {
-  const context = useContext(TodoItemsContext);
-  if (!context) {
-    throw new Error('useTodo must be used within a TodoItemsContextProvider');
-  }
-  return context;
 };

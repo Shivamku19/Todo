@@ -1,9 +1,5 @@
-import { createContext, useContext, useState, useEffect } from 'react';
-
-const ThemeContext = createContext({
-  theme: 'light',
-  toggleTheme: () => {},
-});
+import { useState, useEffect } from 'react';
+import { ThemeContext } from './theme-context';
 
 const THEME_STORAGE_KEY = 'todo_theme_mode';
 
@@ -40,5 +36,3 @@ export const ThemeProvider = ({ children }) => {
     </ThemeContext.Provider>
   );
 };
-
-export const useTheme = () => useContext(ThemeContext);

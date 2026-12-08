@@ -17,7 +17,7 @@ import {
   RiFileCopyLine,
   RiTimerLine,
 } from "react-icons/ri";
-import { useTodo } from "../store/todo-items-store";
+import { useTodo } from "../store/todo-context";
 import ConfirmModal from "./ConfirmModal";
 import PomodoroModal from "./PomodoroModal";
 import { playCompleteSound, playPopSound } from "../utils/soundEffects";

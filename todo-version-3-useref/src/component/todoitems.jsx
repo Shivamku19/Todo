@@ -1,5 +1,5 @@
 import Todoitem from "./todoitem";
-import { useTodo } from "../store/todo-items-store";
+import { useTodo } from "../store/todo-context";
 
 const Todoitems = ({ todoitems: propItems, ondeleteclk, ontoggleclk, onupdateclk, sortBy = 'default' }) => {
   const context = useTodo();
