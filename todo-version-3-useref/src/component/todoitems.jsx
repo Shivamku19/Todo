@@ -1,7 +1,17 @@
 import Todoitem from "./todoitem";
 import { useTodo } from "../store/todo-context";
 
-const Todoitems = ({ todoitems: propItems, ondeleteclk, ontoggleclk, onupdateclk, sortBy = 'default' }) => {
+const Todoitems = ({
+  todoitems: propItems,
+  ondeleteclk,
+  ontoggleclk,
+  onupdateclk,
+  sortBy = 'default',
+  selectedTag = null,
+  onSelectTag,
+  selectedCategory = null,
+  onSelectCategory,
+}) => {
   const context = useTodo();
   const items = propItems !== undefined ? propItems : context.todoItems;
   const handleDelete = ondeleteclk || context.deleteItem;
@@ -22,6 +32,10 @@ const Todoitems = ({ todoitems: propItems, ondeleteclk, ontoggleclk, onupdateclk
           onupdateclk={handleUpdate}
           canMoveUp={allowReorder && index > 0}
           canMoveDown={allowReorder && index < items.length - 1}
+          selectedTag={selectedTag}
+          onSelectTag={onSelectTag}
+          selectedCategory={selectedCategory}
+          onSelectCategory={onSelectCategory}
         />
       ))}
     </div>

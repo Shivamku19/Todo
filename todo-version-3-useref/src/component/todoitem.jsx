@@ -33,6 +33,10 @@ function Todoitem({
   onupdateclk,
   canMoveUp = false,
   canMoveDown = false,
+  selectedTag = null,
+  onSelectTag,
+  selectedCategory = null,
+  onSelectCategory,
 }) {
   const {
     addSubtask,
@@ -52,6 +56,8 @@ function Todoitem({
   const [editedTime, setEditedTime] = useState(item?.dueTime || "");
   const [editedPriority, setEditedPriority] = useState(item?.priority || PRIORITY_LEVELS.MEDIUM);
   const [editedCategory, setEditedCategory] = useState(item?.category || "General");
+  const [editedTags, setEditedTags] = useState(Array.isArray(item?.tags) ? item.tags : []);
+  const [editedTagInput, setEditedTagInput] = useState("");
   const [editedDesc, setEditedDesc] = useState(item?.description || "");
   const [showSubtasks, setShowSubtasks] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
@@ -70,8 +76,22 @@ function Todoitem({
     setEditedTime(item?.dueTime || "");
     setEditedPriority(item?.priority || PRIORITY_LEVELS.MEDIUM);
     setEditedCategory(item?.category || "General");
+    setEditedTags(Array.isArray(item?.tags) ? item.tags : []);
+    setEditedTagInput("");
     setEditedDesc(item?.description || "");
     setIsEditing(true);
+  };
+
+  const handleAddEditedTag = () => {
+    const clean = editedTagInput.trim().replace(/^#/, "");
+    if (clean && !editedTags.includes(clean)) {
+      setEditedTags((prev) => [...prev, clean]);
+      setEditedTagInput("");
+    }
+  };
+
+  const handleRemoveEditedTag = (tagToRemove) => {
+    setEditedTags((prev) => prev.filter((t) => t !== tagToRemove));
   };
 
   const handleSave = () => {
@@ -83,6 +103,7 @@ function Todoitem({
         dueTime: editedTime,
         priority: editedPriority,
         category: editedCategory,
+        tags: editedTags,
         description: editedDesc.trim(),
       });
     }
@@ -95,6 +116,8 @@ function Todoitem({
     setEditedTime(item?.dueTime || "");
     setEditedPriority(item?.priority || PRIORITY_LEVELS.MEDIUM);
     setEditedCategory(item?.category || "General");
+    setEditedTags(Array.isArray(item?.tags) ? item.tags : []);
+    setEditedTagInput("");
     setEditedDesc(item?.description || "");
     setIsEditing(false);
   };
@@ -202,6 +225,50 @@ function Todoitem({
               onKeyDown={handleKeyDown}
             />
           </div>
+          <div className="col-12 mt-1 d-flex align-items-center gap-1 flex-wrap">
+            <div className="input-group input-group-sm" style={{ maxWidth: "220px" }}>
+              <span className="input-group-text">#</span>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Add tag..."
+                value={editedTagInput}
+                onChange={(e) => setEditedTagInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleAddEditedTag();
+                  } else if (e.key === "Escape") {
+                    handleCancel();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="btn btn-outline-secondary"
+                onClick={handleAddEditedTag}
+                disabled={!editedTagInput.trim()}
+              >
+                Add
+              </button>
+            </div>
+            {editedTags.map((tag) => (
+              <span
+                key={tag}
+                className="badge bg-secondary-subtle text-secondary border d-inline-flex align-items-center gap-1"
+              >
+                #{tag}
+                <button
+                  type="button"
+                  className="btn-close"
+                  style={{ fontSize: "0.55rem" }}
+                  onClick={() => handleRemoveEditedTag(tag)}
+                  aria-label={`Remove tag ${tag}`}
+                />
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -277,9 +344,17 @@ function Todoitem({
               </span>
             )}
             {item?.category && (
-              <span className={`category-tag category-${item.category.toLowerCase()}`}>
+              <button
+                type="button"
+                className={`category-tag category-${item.category.toLowerCase()} border-0 ${
+                  selectedCategory === item.category ? "ring-active" : ""
+                }`}
+                style={{ cursor: onSelectCategory ? "pointer" : "default" }}
+                onClick={() => onSelectCategory && onSelectCategory(item.category)}
+                title={onSelectCategory ? `Filter by ${item.category}` : undefined}
+              >
                 {item.category}
-              </span>
+              </button>
             )}
             {item?.pomodoros > 0 && (
               <span className="badge bg-danger text-white small" title={`${item.pomodoros} focus sessions completed`}>
@@ -288,9 +363,20 @@ function Todoitem({
             )}
             {Array.isArray(item?.tags) &&
               item.tags.map((tag) => (
-                <span key={tag} className="badge bg-light text-secondary border small">
+                <button
+                  key={tag}
+                  type="button"
+                  className={`badge border small ${
+                    selectedTag === tag
+                      ? "bg-primary text-white border-primary"
+                      : "bg-light text-secondary"
+                  }`}
+                  style={{ cursor: onSelectTag ? "pointer" : "default" }}
+                  onClick={() => onSelectTag && onSelectTag(tag)}
+                  title={onSelectTag ? `Filter by #${tag}` : undefined}
+                >
                   #{tag}
-                </span>
+                </button>
               ))}
           </div>
         </div>

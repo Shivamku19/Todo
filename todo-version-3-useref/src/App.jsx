@@ -136,7 +136,14 @@ function AppContent() {
         onSelectCategory={setSelectedCategory}
       />
       <Welcomemess todoitems={sortedItems} />
-      <Todoitems todoitems={sortedItems} sortBy={sortBy} />
+      <Todoitems
+        todoitems={sortedItems}
+        sortBy={sortBy}
+        selectedTag={selectedTag}
+        onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
+        selectedCategory={selectedCategory}
+        onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
+      />
       <KeyboardShortcutsModal
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
