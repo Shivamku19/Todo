@@ -15,7 +15,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import "./App.css";
 
 function AppContent() {
-  const { todoItems, clearCompleted, toggleAllCompleted } = useTodo();
+  const { todoItems, clearAll, clearCompleted, toggleAllCompleted } = useTodo();
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
@@ -150,6 +150,7 @@ function AppContent() {
         hasActiveFilters={hasActiveFilters}
         onResetFilters={handleResetFilters}
         onClearCompleted={clearCompleted}
+        onClearAll={clearAll}
         onToggleAll={toggleAllCompleted}
         sortBy={sortBy}
         onSortChange={setSortBy}

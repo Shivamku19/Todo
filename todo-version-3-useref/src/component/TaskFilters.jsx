@@ -13,6 +13,7 @@ function TaskFilters({
   hasActiveFilters = false,
   onResetFilters,
   onClearCompleted,
+  onClearAll,
   onToggleAll,
   sortBy,
   onSortChange,
@@ -26,6 +27,7 @@ function TaskFilters({
   const { todoItems } = useTodo();
   const [isBackupOpen, setIsBackupOpen] = useState(false);
   const [isClearModalOpen, setIsClearModalOpen] = useState(false);
+  const [isClearAllModalOpen, setIsClearAllModalOpen] = useState(false);
   const [isStatsOpen, setIsStatsOpen] = useState(false);
 
   const filters = [
@@ -95,6 +97,16 @@ function TaskFilters({
               title="Clear all completed tasks"
             >
               Clear completed
+            </button>
+          )}
+          {counts.all > 0 && onClearAll && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-danger"
+              onClick={() => setIsClearAllModalOpen(true)}
+              title="Remove all tasks"
+            >
+              Clear all
             </button>
           )}
           <button
@@ -225,6 +237,18 @@ function TaskFilters({
           setIsClearModalOpen(false);
         }}
         onCancel={() => setIsClearModalOpen(false)}
+      />
+      <ConfirmModal
+        isOpen={isClearAllModalOpen}
+        title="Clear All Tasks"
+        message={`Are you sure you want to permanently remove all ${counts.all} tasks? This action cannot be undone.`}
+        confirmText="Clear All"
+        confirmVariant="danger"
+        onConfirm={() => {
+          if (onClearAll) onClearAll();
+          setIsClearAllModalOpen(false);
+        }}
+        onCancel={() => setIsClearAllModalOpen(false)}
       />
     </div>
   );
