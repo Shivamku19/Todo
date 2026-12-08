@@ -12,6 +12,13 @@ export const PRIORITY_LEVELS = {
 
 export const DEFAULT_CATEGORIES = ['General', 'Work', 'Personal', 'Shopping', 'Fitness'];
 
+export const RECURRENCE_OPTIONS = {
+  NONE: 'none',
+  DAILY: 'daily',
+  WEEKLY: 'weekly',
+  MONTHLY: 'monthly',
+};
+
 /**
  * Creates a normalized Todo item object.
  * @param {Object} params
@@ -22,6 +29,7 @@ export const DEFAULT_CATEGORIES = ['General', 'Work', 'Personal', 'Shopping', 'F
  * @param {string} [params.description] - Detailed notes or context
  * @param {string} [params.category] - Category/project name
  * @param {Array<string>} [params.tags] - Array of tag labels
+ * @param {string} [params.recurrence] - Recurrence frequency: none, daily, weekly, monthly
  * @returns {Object} normalized todo item
  */
 export function createTodoItem({
@@ -35,6 +43,7 @@ export function createTodoItem({
   subtasks = [],
   isPinned = false,
   pomodoros = 0,
+  recurrence = RECURRENCE_OPTIONS.NONE,
 } = {}) {
   const timestamp = new Date().toISOString();
   const id = typeof crypto !== 'undefined' && crypto.randomUUID
@@ -53,6 +62,7 @@ export function createTodoItem({
     subtasks: Array.isArray(subtasks) ? subtasks : [],
     isPinned: Boolean(isPinned),
     pomodoros: Number(pomodoros) || 0,
+    recurrence: Object.values(RECURRENCE_OPTIONS).includes(recurrence) ? recurrence : RECURRENCE_OPTIONS.NONE,
     completed: false,
     createdAt: timestamp,
     updatedAt: timestamp,

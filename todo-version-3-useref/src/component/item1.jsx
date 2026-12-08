@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import { RiAddCircleFill } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
-import { PRIORITY_LEVELS, DEFAULT_CATEGORIES } from "../models/todo";
+import { PRIORITY_LEVELS, DEFAULT_CATEGORIES, RECURRENCE_OPTIONS } from "../models/todo";
 
 function Item1({ onnewitem }) {
   const context = useTodo();
@@ -10,6 +10,7 @@ function Item1({ onnewitem }) {
   const duetimeelement = useRef();
   const [priority, setPriority] = useState(PRIORITY_LEVELS.MEDIUM);
   const [category, setCategory] = useState("General");
+  const [recurrence, setRecurrence] = useState(RECURRENCE_OPTIONS.NONE);
   const [tags, setTags] = useState([]);
   const [tagInput, setTagInput] = useState("");
   const [showDesc, setShowDesc] = useState(false);
@@ -50,6 +51,7 @@ function Item1({ onnewitem }) {
       dueTime: duetime,
       priority,
       category,
+      recurrence,
       tags,
       description: description.trim(),
     };
@@ -62,6 +64,7 @@ function Item1({ onnewitem }) {
 
     setPriority(PRIORITY_LEVELS.MEDIUM);
     setCategory("General");
+    setRecurrence(RECURRENCE_OPTIONS.NONE);
     setTags([]);
     setTagInput("");
     setDescription("");
@@ -106,7 +109,7 @@ function Item1({ onnewitem }) {
               aria-label="Due time"
             />
           </div>
-          <div className="col-md-3 col-6">
+          <div className="col-md-2 col-4">
             <select
               className="form-select form-select-sm"
               value={priority}
@@ -120,7 +123,7 @@ function Item1({ onnewitem }) {
               ))}
             </select>
           </div>
-          <div className="col-md-3 col-6">
+          <div className="col-md-2 col-4">
             <select
               className="form-select form-select-sm"
               value={category}
@@ -132,6 +135,20 @@ function Item1({ onnewitem }) {
                   {cat}
                 </option>
               ))}
+            </select>
+          </div>
+          <div className="col-md-2 col-4">
+            <select
+              className="form-select form-select-sm"
+              value={recurrence}
+              onChange={(e) => setRecurrence(e.target.value)}
+              title="Repeat frequency"
+              aria-label="Repeat frequency"
+            >
+              <option value={RECURRENCE_OPTIONS.NONE}>No Repeat</option>
+              <option value={RECURRENCE_OPTIONS.DAILY}>Daily</option>
+              <option value={RECURRENCE_OPTIONS.WEEKLY}>Weekly</option>
+              <option value={RECURRENCE_OPTIONS.MONTHLY}>Monthly</option>
             </select>
           </div>
         </div>

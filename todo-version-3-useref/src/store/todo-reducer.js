@@ -1,5 +1,6 @@
 import { TODO_ACTIONS } from './todo-action-types';
-import { createTodoItem } from '../models/todo';
+import { createTodoItem, RECURRENCE_OPTIONS } from '../models/todo';
+import { getNextRecurrenceDate } from '../utils/dateUtils';
 
 /**
  * Pure Reducer for Todo Items
@@ -69,15 +70,57 @@ export function todoReducer(state, action) {
 
     case TODO_ACTIONS.TOGGLE_ITEM: {
       const targetId = action.payload.id || action.payload.name;
-      return state.map((item) => {
+      const newState = [];
+      for (const item of state) {
         const matches = item.id ? item.id === targetId : item.name === targetId;
-        if (!matches) return item;
-        return {
-          ...item,
-          completed: !item.completed,
-          updatedAt: new Date().toISOString(),
-        };
-      });
+        if (!matches) {
+          newState.push(item);
+          continue;
+        }
+        const nextCompleted = !item.completed;
+        const isRecurring =
+          item.recurrence &&
+          item.recurrence !== RECURRENCE_OPTIONS.NONE &&
+          Object.values(RECURRENCE_OPTIONS).includes(item.recurrence);
+
+        if (nextCompleted && isRecurring && !item.recurrenceSpawned) {
+          const nextDueDate = getNextRecurrenceDate(item.dueDate, item.recurrence);
+          const nextSubtasks = Array.isArray(item.subtasks)
+            ? item.subtasks.map((s) => ({
+                ...s,
+                id: 'sub_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+                completed: false,
+              }))
+            : [];
+          const nextOccurrence = createTodoItem({
+            name: item.name,
+            description: item.description || '',
+            dueDate: nextDueDate,
+            dueTime: item.dueTime || '',
+            priority: item.priority,
+            category: item.category,
+            tags: item.tags || [],
+            subtasks: nextSubtasks,
+            isPinned: item.isPinned,
+            pomodoros: 0,
+            recurrence: item.recurrence,
+          });
+          newState.push(nextOccurrence);
+          newState.push({
+            ...item,
+            completed: true,
+            recurrenceSpawned: true,
+            updatedAt: new Date().toISOString(),
+          });
+        } else {
+          newState.push({
+            ...item,
+            completed: nextCompleted,
+            updatedAt: new Date().toISOString(),
+          });
+        }
+      }
+      return newState;
     }
 
     case TODO_ACTIONS.TOGGLE_PIN_ITEM: {

@@ -71,3 +71,34 @@ export function getDueDateStatus(dueDate, completed, dueTime = '') {
   }
   return { text: baseLabel, type: 'normal' };
 }
+
+/**
+ * Computes the next YYYY-MM-DD occurrence date for a recurring task.
+ * @param {string} baseDateStr - YYYY-MM-DD (defaults to today if empty)
+ * @param {'daily' | 'weekly' | 'monthly'} recurrence
+ * @returns {string}
+ */
+export function getNextRecurrenceDate(baseDateStr, recurrence) {
+  let baseDate;
+  if (baseDateStr && /^\d{4}-\d{2}-\d{2}$/.test(baseDateStr)) {
+    const [y, m, d] = baseDateStr.split('-').map(Number);
+    baseDate = new Date(y, m - 1, d);
+  } else {
+    const now = new Date();
+    baseDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  if (recurrence === 'daily') {
+    baseDate.setDate(baseDate.getDate() + 1);
+  } else if (recurrence === 'weekly') {
+    baseDate.setDate(baseDate.getDate() + 7);
+  } else if (recurrence === 'monthly') {
+    const originalDay = baseDate.getDate();
+    baseDate.setDate(1);
+    baseDate.setMonth(baseDate.getMonth() + 1);
+    const maxDayInMonth = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, 0).getDate();
+    baseDate.setDate(Math.min(originalDay, maxDayInMonth));
+  }
+
+  return getLocalDateString(baseDate);
+}

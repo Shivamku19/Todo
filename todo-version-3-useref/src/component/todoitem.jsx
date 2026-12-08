@@ -23,7 +23,7 @@ import ConfirmModal from "./ConfirmModal";
 import PomodoroModal from "./PomodoroModal";
 import { playCompleteSound, playPopSound } from "../utils/soundEffects";
 import { getDueDateStatus } from "../utils/dateUtils";
-import { PRIORITY_LEVELS, DEFAULT_CATEGORIES } from "../models/todo";
+import { PRIORITY_LEVELS, DEFAULT_CATEGORIES, RECURRENCE_OPTIONS } from "../models/todo";
 
 function Todoitem({
   item,
@@ -65,6 +65,7 @@ function Todoitem({
   const [editedTime, setEditedTime] = useState(item?.dueTime || "");
   const [editedPriority, setEditedPriority] = useState(item?.priority || PRIORITY_LEVELS.MEDIUM);
   const [editedCategory, setEditedCategory] = useState(item?.category || "General");
+  const [editedRecurrence, setEditedRecurrence] = useState(item?.recurrence || RECURRENCE_OPTIONS.NONE);
   const [editedTags, setEditedTags] = useState(Array.isArray(item?.tags) ? item.tags : []);
   const [editedTagInput, setEditedTagInput] = useState("");
   const [editedDesc, setEditedDesc] = useState(item?.description || "");
@@ -85,6 +86,7 @@ function Todoitem({
     setEditedTime(item?.dueTime || "");
     setEditedPriority(item?.priority || PRIORITY_LEVELS.MEDIUM);
     setEditedCategory(item?.category || "General");
+    setEditedRecurrence(item?.recurrence || RECURRENCE_OPTIONS.NONE);
     setEditedTags(Array.isArray(item?.tags) ? item.tags : []);
     setEditedTagInput("");
     setEditedDesc(item?.description || "");
@@ -112,6 +114,7 @@ function Todoitem({
         dueTime: editedTime,
         priority: editedPriority,
         category: editedCategory,
+        recurrence: editedRecurrence,
         tags: editedTags,
         description: editedDesc.trim(),
       });
@@ -125,6 +128,7 @@ function Todoitem({
     setEditedTime(item?.dueTime || "");
     setEditedPriority(item?.priority || PRIORITY_LEVELS.MEDIUM);
     setEditedCategory(item?.category || "General");
+    setEditedRecurrence(item?.recurrence || RECURRENCE_OPTIONS.NONE);
     setEditedTags(Array.isArray(item?.tags) ? item.tags : []);
     setEditedTagInput("");
     setEditedDesc(item?.description || "");
@@ -193,7 +197,7 @@ function Todoitem({
               <RiCloseLine size={16} />
             </button>
           </div>
-          <div className="col-md-6 col-6">
+          <div className="col-md-4 col-4">
             <select
               className="form-select form-select-sm"
               value={editedPriority}
@@ -207,7 +211,7 @@ function Todoitem({
               ))}
             </select>
           </div>
-          <div className="col-md-6 col-6">
+          <div className="col-md-4 col-4">
             <select
               className="form-select form-select-sm"
               value={editedCategory}
@@ -222,6 +226,19 @@ function Todoitem({
               {editedCategory && !DEFAULT_CATEGORIES.includes(editedCategory) && (
                 <option value={editedCategory}>{editedCategory}</option>
               )}
+            </select>
+          </div>
+          <div className="col-md-4 col-4">
+            <select
+              className="form-select form-select-sm"
+              value={editedRecurrence}
+              onChange={(e) => setEditedRecurrence(e.target.value)}
+              aria-label="Edit repeat frequency"
+            >
+              <option value={RECURRENCE_OPTIONS.NONE}>No Repeat</option>
+              <option value={RECURRENCE_OPTIONS.DAILY}>Daily</option>
+              <option value={RECURRENCE_OPTIONS.WEEKLY}>Weekly</option>
+              <option value={RECURRENCE_OPTIONS.MONTHLY}>Monthly</option>
             </select>
           </div>
           <div className="col-12 mt-1">
@@ -386,6 +403,14 @@ function Todoitem({
             {item?.pomodoros > 0 && (
               <span className="badge bg-danger text-white small" title={`${item.pomodoros} focus sessions completed`}>
                 🍅 {item.pomodoros}
+              </span>
+            )}
+            {item?.recurrence && item.recurrence !== RECURRENCE_OPTIONS.NONE && (
+              <span
+                className="badge bg-info-subtle text-info-emphasis border small text-capitalize"
+                title={`Repeats ${item.recurrence}`}
+              >
+                🔁 {item.recurrence}
               </span>
             )}
             {Array.isArray(item?.tags) &&
