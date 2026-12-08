@@ -1,0 +1,75 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  getLocalDateString,
+  formatTime12Hour,
+  getDueDateStatus,
+  getNextRecurrenceDate,
+} from '../src/utils/dateUtils.js';
+import { convertTodosToCsv } from '../src/utils/exportUtils.js';
+
+describe('dateUtils', () => {
+  it('formats local dates as YYYY-MM-DD', () => {
+    const sample = new Date(2026, 0, 5); // Jan 5, 2026 local
+    assert.equal(getLocalDateString(sample), '2026-01-05');
+  });
+
+  it('formats 24-hour times into 12-hour AM/PM', () => {
+    assert.equal(formatTime12Hour('00:05'), '12:05 AM');
+    assert.equal(formatTime12Hour('12:30'), '12:30 PM');
+    assert.equal(formatTime12Hour('19:45'), '7:45 PM');
+    assert.equal(formatTime12Hour(''), '');
+  });
+
+  it('computes due date statuses accurately', () => {
+    const today = getLocalDateString();
+    assert.equal(getDueDateStatus('', false), null);
+    assert.deepEqual(getDueDateStatus('2020-01-01', false), {
+      text: '2020-01-01 · Overdue',
+      type: 'overdue',
+    });
+    assert.deepEqual(getDueDateStatus(today, false), {
+      text: `${today} · Today`,
+      type: 'today',
+    });
+    assert.deepEqual(getDueDateStatus('2020-01-01', true), {
+      text: '2020-01-01',
+      type: 'normal',
+    });
+  });
+
+  it('computes next recurrence dates including month-end clamping', () => {
+    assert.equal(getNextRecurrenceDate('2026-12-08', 'daily'), '2026-12-09');
+    assert.equal(getNextRecurrenceDate('2026-12-08', 'weekly'), '2026-12-15');
+    assert.equal(getNextRecurrenceDate('2026-01-31', 'monthly'), '2026-02-28');
+    assert.equal(getNextRecurrenceDate('2024-01-31', 'monthly'), '2024-02-29');
+  });
+});
+
+describe('exportUtils', () => {
+  it('exports tasks to valid RFC 4180 CSV with escaped commas and quotes', () => {
+    const csv = convertTodosToCsv([
+      {
+        name: 'Buy "organic", fresh milk',
+        completed: false,
+        priority: 'high',
+        category: 'Shopping',
+        dueDate: '2026-12-09',
+        dueTime: '09:30',
+        recurrence: 'weekly',
+        isPinned: true,
+        tags: ['groceries', 'home'],
+        subtasks: [{ id: '1', title: 'A', completed: true }],
+        pomodoros: 2,
+        description: 'Line 1\nLine 2',
+        createdAt: '2026-12-08T10:00:00.000Z',
+      },
+    ]);
+
+    const lines = csv.split('\r\n');
+    assert.ok(lines[0].startsWith('Name,Status,Priority,Category'));
+    assert.ok(csv.includes('"Buy ""organic"", fresh milk"'));
+    assert.ok(csv.includes('groceries; home'));
+    assert.ok(csv.includes('"Line 1\nLine 2"'));
+  });
+});

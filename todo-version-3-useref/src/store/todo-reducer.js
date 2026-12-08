@@ -1,6 +1,6 @@
-import { TODO_ACTIONS } from './todo-action-types';
-import { createTodoItem, RECURRENCE_OPTIONS } from '../models/todo';
-import { getNextRecurrenceDate } from '../utils/dateUtils';
+import { TODO_ACTIONS } from './todo-action-types.js';
+import { createTodoItem, RECURRENCE_OPTIONS } from '../models/todo.js';
+import { getNextRecurrenceDate } from '../utils/dateUtils.js';
 
 /**
  * Pure Reducer for Todo Items
