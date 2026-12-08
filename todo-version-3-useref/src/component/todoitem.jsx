@@ -21,6 +21,7 @@ import { useTodo } from "../store/todo-context";
 import ConfirmModal from "./ConfirmModal";
 import PomodoroModal from "./PomodoroModal";
 import { playCompleteSound, playPopSound } from "../utils/soundEffects";
+import { getDueDateStatus } from "../utils/dateUtils";
 
 function Todoitem({
   item,
@@ -56,21 +57,6 @@ function Todoitem({
   const subtasks = Array.isArray(item?.subtasks) ? item.subtasks : [];
   const completedSubtasks = subtasks.filter((s) => s.completed).length;
   const totalSubtasks = subtasks.length;
-
-  const getDueDateStatus = (dueDate, completed) => {
-    if (!dueDate) return null;
-    if (completed) {
-      return { text: dueDate, type: "normal" };
-    }
-    const today = new Date().toISOString().split("T")[0];
-    if (dueDate < today) {
-      return { text: `${dueDate} · Overdue`, type: "overdue" };
-    }
-    if (dueDate === today) {
-      return { text: `${dueDate} · Today`, type: "today" };
-    }
-    return { text: dueDate, type: "normal" };
-  };
 
   const dueStatus = getDueDateStatus(tododate, isCompleted);
 

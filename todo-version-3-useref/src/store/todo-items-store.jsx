@@ -4,20 +4,21 @@ import { TODO_ACTIONS } from './todo-action-types';
 import { createTodoItem, PRIORITY_LEVELS } from '../models/todo';
 import { useToast } from '../context/toast-context';
 import { TodoItemsContext } from './todo-context';
+import { getLocalDateString } from '../utils/dateUtils';
 
 const STORAGE_KEY = 'todo_items_storage_v1';
 
 const INITIAL_TODOS = [
   createTodoItem({
     name: 'Review project backlog and prioritize tasks',
-    dueDate: new Date().toISOString().split('T')[0],
+    dueDate: getLocalDateString(),
     priority: PRIORITY_LEVELS.HIGH,
     category: 'Work',
     tags: ['React', 'Architecture'],
   }),
   createTodoItem({
     name: 'Buy organic milk and groceries',
-    dueDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+    dueDate: getLocalDateString(new Date(Date.now() + 86400000)),
     priority: PRIORITY_LEVELS.LOW,
     category: 'Personal',
     tags: ['Shopping'],

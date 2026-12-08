@@ -6,6 +6,7 @@ import {
   RiAlarmWarningLine,
   RiStarFill,
 } from "react-icons/ri";
+import { getLocalDateString } from "../utils/dateUtils";
 
 function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
   if (!isOpen) return null;
@@ -34,7 +35,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
   };
 
   // Due Date status
-  const today = new Date().toISOString().split("T")[0];
+  const today = getLocalDateString();
   const overdueCount = todoItems.filter((t) => !t.completed && t.dueDate && t.dueDate < today).length;
   const dueTodayCount = todoItems.filter((t) => !t.completed && t.dueDate === today).length;
   const pinnedCount = todoItems.filter((t) => t.isPinned).length;
