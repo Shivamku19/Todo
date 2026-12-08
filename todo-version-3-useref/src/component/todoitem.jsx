@@ -22,6 +22,7 @@ import ConfirmModal from "./ConfirmModal";
 import PomodoroModal from "./PomodoroModal";
 import { playCompleteSound, playPopSound } from "../utils/soundEffects";
 import { getDueDateStatus } from "../utils/dateUtils";
+import { PRIORITY_LEVELS, DEFAULT_CATEGORIES } from "../models/todo";
 
 function Todoitem({
   item,
@@ -49,6 +50,8 @@ function Todoitem({
   const [editedName, setEditedName] = useState(todoname);
   const [editedDate, setEditedDate] = useState(tododate);
   const [editedTime, setEditedTime] = useState(item?.dueTime || "");
+  const [editedPriority, setEditedPriority] = useState(item?.priority || PRIORITY_LEVELS.MEDIUM);
+  const [editedCategory, setEditedCategory] = useState(item?.category || "General");
   const [editedDesc, setEditedDesc] = useState(item?.description || "");
   const [showSubtasks, setShowSubtasks] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
@@ -61,6 +64,16 @@ function Todoitem({
 
   const dueStatus = getDueDateStatus(tododate, isCompleted, item?.dueTime);
 
+  const startEditing = () => {
+    setEditedName(todoname);
+    setEditedDate(tododate);
+    setEditedTime(item?.dueTime || "");
+    setEditedPriority(item?.priority || PRIORITY_LEVELS.MEDIUM);
+    setEditedCategory(item?.category || "General");
+    setEditedDesc(item?.description || "");
+    setIsEditing(true);
+  };
+
   const handleSave = () => {
     const trimmed = editedName.trim();
     if (trimmed && onupdateclk) {
@@ -68,6 +81,8 @@ function Todoitem({
         name: trimmed,
         dueDate: editedDate,
         dueTime: editedTime,
+        priority: editedPriority,
+        category: editedCategory,
         description: editedDesc.trim(),
       });
     }
@@ -78,6 +93,8 @@ function Todoitem({
     setEditedName(todoname);
     setEditedDate(tododate);
     setEditedTime(item?.dueTime || "");
+    setEditedPriority(item?.priority || PRIORITY_LEVELS.MEDIUM);
+    setEditedCategory(item?.category || "General");
     setEditedDesc(item?.description || "");
     setIsEditing(false);
   };
@@ -143,6 +160,37 @@ function Todoitem({
             >
               <RiCloseLine size={16} />
             </button>
+          </div>
+          <div className="col-md-6 col-6">
+            <select
+              className="form-select form-select-sm"
+              value={editedPriority}
+              onChange={(e) => setEditedPriority(e.target.value)}
+              aria-label="Edit priority"
+            >
+              {Object.entries(PRIORITY_LEVELS).map(([key, val]) => (
+                <option key={val} value={val}>
+                  {key.charAt(0) + key.slice(1).toLowerCase()} Priority
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="col-md-6 col-6">
+            <select
+              className="form-select form-select-sm"
+              value={editedCategory}
+              onChange={(e) => setEditedCategory(e.target.value)}
+              aria-label="Edit category"
+            >
+              {DEFAULT_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+              {editedCategory && !DEFAULT_CATEGORIES.includes(editedCategory) && (
+                <option value={editedCategory}>{editedCategory}</option>
+              )}
+            </select>
           </div>
           <div className="col-12 mt-1">
             <input
@@ -298,7 +346,7 @@ function Todoitem({
           <button
             type="button"
             className="btn btn-outline-secondary btns d-inline-flex align-items-center justify-content-center p-1"
-            onClick={() => setIsEditing(true)}
+            onClick={startEditing}
             aria-label={`Edit ${todoname}`}
             title="Edit task"
           >
