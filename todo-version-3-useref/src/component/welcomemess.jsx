@@ -2,7 +2,7 @@ import styles from "./welcomemess.module.css";
 import { useTodo } from "../store/todo-context";
 import { RiSparklingLine, RiInboxLine, RiCheckboxCircleLine } from "react-icons/ri";
 
-const Welcomemess = ({ todoitems: propItems }) => {
+const Welcomemess = ({ todoitems: propItems, hasActiveFilters = false, onResetFilters }) => {
   const context = useTodo();
   const items = propItems !== undefined ? propItems : context.todoItems;
   const totalStoreTasks = context.todoItems.length;
@@ -24,7 +24,7 @@ const Welcomemess = ({ todoitems: propItems }) => {
   }
 
   // Case 2: All tasks completed!
-  if (activeStoreTasks === 0) {
+  if (activeStoreTasks === 0 && !hasActiveFilters) {
     return (
       <div className={styles.celebrationContainer}>
         <div className={styles.celebrationIcon}>
@@ -46,6 +46,15 @@ const Welcomemess = ({ todoitems: propItems }) => {
       </div>
       <h5 className={styles.emptyTitle}>No matching tasks</h5>
       <p className={styles.emptyText}>Try adjusting your search query, status filter, or tags.</p>
+      {hasActiveFilters && onResetFilters && (
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-primary mt-2"
+          onClick={onResetFilters}
+        >
+          Reset all filters
+        </button>
+      )}
     </div>
   );
 };

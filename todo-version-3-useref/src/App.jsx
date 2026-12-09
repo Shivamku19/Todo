@@ -202,7 +202,11 @@ function AppContent() {
         selectedPriority={selectedPriority}
         onSelectPriority={setSelectedPriority}
       />
-      <Welcomemess todoitems={sortedItems} />
+      <Welcomemess
+        todoitems={sortedItems}
+        hasActiveFilters={hasActiveFilters}
+        onResetFilters={handleResetFilters}
+      />
       <Todoitems
         todoitems={sortedItems}
         sortBy={sortBy}
