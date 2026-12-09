@@ -16,6 +16,18 @@ export function getLocalDateString(date = new Date()) {
 }
 
 /**
+ * Returns YYYY-MM-DD offset by a number of days from a base date.
+ * @param {number} days
+ * @param {Date} [baseDate=new Date()]
+ * @returns {string}
+ */
+export function addDaysToLocalDate(days, baseDate = new Date()) {
+  const next = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+  next.setDate(next.getDate() + Number(days || 0));
+  return getLocalDateString(next);
+}
+
+/**
  * Returns HH:MM in the user's local timezone.
  * @param {Date} [date=new Date()]
  * @returns {string}

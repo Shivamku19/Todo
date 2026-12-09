@@ -2,6 +2,7 @@ import { useRef, useEffect, useState } from "react";
 import { RiAddCircleFill } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
 import { PRIORITY_LEVELS, DEFAULT_CATEGORIES, RECURRENCE_OPTIONS } from "../models/todo";
+import { addDaysToLocalDate } from "../utils/dateUtils";
 
 function Item1({ onnewitem }) {
   const context = useTodo();
@@ -31,6 +32,12 @@ function Item1({ onnewitem }) {
 
   const handleRemoveTag = (tagToRemove) => {
     setTags(tags.filter((t) => t !== tagToRemove));
+  };
+
+  const setQuickDueDate = (days) => {
+    if (duedateelement.current) {
+      duedateelement.current.value = addDaysToLocalDate(days);
+    }
   };
 
   const handlebuttonclk = (event) => {
@@ -151,6 +158,30 @@ function Item1({ onnewitem }) {
               <option value={RECURRENCE_OPTIONS.MONTHLY}>Monthly</option>
             </select>
           </div>
+        </div>
+        <div className="mt-2 d-flex align-items-center gap-1 flex-wrap">
+          <span className="small text-muted me-1">Quick due:</span>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary py-0 px-2"
+            onClick={() => setQuickDueDate(0)}
+          >
+            Today
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary py-0 px-2"
+            onClick={() => setQuickDueDate(1)}
+          >
+            Tomorrow
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary py-0 px-2"
+            onClick={() => setQuickDueDate(7)}
+          >
+            Next week
+          </button>
         </div>
         <div className="mt-2 d-flex align-items-center gap-2 flex-wrap">
           <div className="input-group input-group-sm" style={{ maxWidth: "260px" }}>
