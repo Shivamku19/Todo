@@ -4,6 +4,7 @@ import DataBackupModal from "./DataBackupModal";
 import ConfirmModal from "./ConfirmModal";
 import ProductivityStatsModal from "./ProductivityStatsModal";
 import { useTodo } from "../store/todo-context";
+import { PRIORITY_LEVELS } from "../models/todo";
 
 function TaskFilters({
   currentFilter,
@@ -23,6 +24,8 @@ function TaskFilters({
   allCategories = [],
   selectedCategory = null,
   onSelectCategory = () => {},
+  selectedPriority = "all",
+  onSelectPriority = () => {},
 }) {
   const { todoItems } = useTodo();
   const [isBackupOpen, setIsBackupOpen] = useState(false);
@@ -78,6 +81,21 @@ function TaskFilters({
             <option value="dueDate">Sort: Due Date</option>
             <option value="priority">Sort: Priority</option>
             <option value="name">Sort: Name (A-Z)</option>
+          </select>
+          <select
+            className="form-select form-select-sm"
+            style={{ width: "auto" }}
+            value={selectedPriority}
+            onChange={(e) => onSelectPriority(e.target.value)}
+            title="Filter by priority"
+            aria-label="Filter by priority"
+          >
+            <option value="all">Priority: All</option>
+            {Object.entries(PRIORITY_LEVELS).map(([key, val]) => (
+              <option key={val} value={val}>
+                Priority: {key.charAt(0) + key.slice(1).toLowerCase()}
+              </option>
+            ))}
           </select>
           {counts.all > 0 && (
             <button

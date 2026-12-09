@@ -35,6 +35,7 @@ function AppContent() {
   const [sortBy, setSortBy] = useState(() => getStoredPref(SORT_STORAGE_KEY, VALID_SORTS, "default"));
   const [selectedTag, setSelectedTag] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedPriority, setSelectedPriority] = useState("all");
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
   useEffect(() => {
@@ -116,6 +117,9 @@ function AppContent() {
     if (selectedCategory && item.category !== selectedCategory) {
       return false;
     }
+    if (selectedPriority !== "all" && (item.priority || "medium").toLowerCase() !== selectedPriority) {
+      return false;
+    }
     if (selectedTag && (!Array.isArray(item.tags) || !item.tags.includes(selectedTag))) {
       return false;
     }
@@ -160,13 +164,15 @@ function AppContent() {
     filter !== "all" ||
     Boolean(searchQuery.trim()) ||
     Boolean(selectedTag) ||
-    Boolean(selectedCategory);
+    Boolean(selectedCategory) ||
+    selectedPriority !== "all";
 
   const handleResetFilters = () => {
     setFilter("all");
     setSearchQuery("");
     setSelectedTag(null);
     setSelectedCategory(null);
+    setSelectedPriority("all");
   };
 
   return (
@@ -193,6 +199,8 @@ function AppContent() {
         allCategories={allCategories}
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
+        selectedPriority={selectedPriority}
+        onSelectPriority={setSelectedPriority}
       />
       <Welcomemess todoitems={sortedItems} />
       <Todoitems
