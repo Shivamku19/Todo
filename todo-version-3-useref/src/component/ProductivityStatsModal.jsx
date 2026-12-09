@@ -2,9 +2,8 @@ import {
   RiCloseLine,
   RiBarChartBoxLine,
   RiCheckDoubleLine,
-  RiTimeLine,
   RiAlarmWarningLine,
-  RiStarFill,
+  RiListCheck2,
 } from "react-icons/ri";
 import { getDueDateStatus } from "../utils/dateUtils";
 import { useEscapeKey } from "../hooks/useEscapeKey";
@@ -45,6 +44,16 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
     (t) => getDueDateStatus(t.dueDate, t.completed, t.dueTime)?.type === "today"
   ).length;
   const pinnedCount = todoItems.filter((t) => t.isPinned).length;
+
+  const categoryStats = Object.entries(
+    todoItems.reduce((acc, item) => {
+      const cat = item.category || "General";
+      if (!acc[cat]) acc[cat] = { total: 0, completed: 0 };
+      acc[cat].total += 1;
+      if (item.completed) acc[cat].completed += 1;
+      return acc;
+    }, {})
+  ).sort((a, b) => b[1].total - a[1].total);
 
   return (
     <div
@@ -181,6 +190,37 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
                 </div>
               </div>
             </div>
+
+            {/* Category Breakdown */}
+            {categoryStats.length > 0 && (
+              <div className="card border-0 bg-body-tertiary p-3">
+                <h6 className="fw-bold mb-3 d-flex align-items-center gap-2">
+                  <RiListCheck2 size={18} className="text-primary" />
+                  Tasks by Category
+                </h6>
+                <div className="d-flex flex-column gap-2">
+                  {categoryStats.map(([cat, stats]) => {
+                    const catPct = Math.round((stats.completed / stats.total) * 100);
+                    return (
+                      <div key={cat}>
+                        <div className="d-flex justify-content-between small mb-1">
+                          <span className="fw-semibold">{cat}</span>
+                          <span className="text-muted">
+                            {stats.completed}/{stats.total} done ({catPct}%)
+                          </span>
+                        </div>
+                        <div className="progress" style={{ height: "6px" }}>
+                          <div
+                            className="progress-bar bg-success"
+                            style={{ width: `${catPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="modal-footer border-0 pt-0">
