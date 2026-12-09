@@ -17,7 +17,7 @@ import "./App.css";
 const FILTER_STORAGE_KEY = "todo_filter_pref_v1";
 const SORT_STORAGE_KEY = "todo_sort_pref_v1";
 const VALID_FILTERS = ["all", "active", "completed", "starred", "today", "overdue"];
-const VALID_SORTS = ["default", "manual", "dueDate", "priority", "name"];
+const VALID_SORTS = ["default", "manual", "newest", "dueDate", "priority", "name"];
 
 function getStoredPref(key, validValues, fallback) {
   try {
@@ -141,6 +141,9 @@ function AppContent() {
     if (Boolean(a.isPinned) !== Boolean(b.isPinned)) {
       return a.isPinned ? -1 : 1;
     }
+    if (sortBy === "newest") {
+      return (b.createdAt || "").localeCompare(a.createdAt || "");
+    }
     if (sortBy === "dueDate") {
       if (!a.dueDate) return 1;
       if (!b.dueDate) return -1;
@@ -210,6 +213,7 @@ function AppContent() {
       <Todoitems
         todoitems={sortedItems}
         sortBy={sortBy}
+        canReorder={!hasActiveFilters}
         selectedTag={selectedTag}
         onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
         selectedCategory={selectedCategory}

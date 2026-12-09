@@ -8,6 +8,7 @@ const Todoitems = ({
   ontoggleclk,
   onupdateclk,
   sortBy = 'default',
+  canReorder = true,
   selectedTag = null,
   onSelectTag,
   selectedCategory = null,
@@ -20,7 +21,7 @@ const Todoitems = ({
   const handleDelete = ondeleteclk || context.deleteItem;
   const handleToggle = ontoggleclk || context.toggleItem;
   const handleUpdate = onupdateclk || context.updateItem;
-  const allowReorder = sortBy === 'manual' || sortBy === 'default';
+  const allowReorder = canReorder && (sortBy === 'manual' || sortBy === 'default');
 
   const handleDragStart = (id) => {
     if (!allowReorder) return;

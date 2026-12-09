@@ -78,6 +78,7 @@ function TaskFilters({
           >
             <option value="default">Sort: Default</option>
             <option value="manual">Sort: Custom Order</option>
+            <option value="newest">Sort: Newest First</option>
             <option value="dueDate">Sort: Due Date</option>
             <option value="priority">Sort: Priority</option>
             <option value="name">Sort: Name (A-Z)</option>
