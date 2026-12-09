@@ -1,10 +1,10 @@
 import { useReducer, useEffect } from 'react';
 import { todoReducer } from './todo-reducer';
 import { TODO_ACTIONS } from './todo-action-types';
-import { createTodoItem, PRIORITY_LEVELS } from '../models/todo';
+import { createTodoItem, PRIORITY_LEVELS, RECURRENCE_OPTIONS } from '../models/todo';
 import { useToast } from '../context/toast-context';
 import { TodoItemsContext } from './todo-context';
-import { getLocalDateString } from '../utils/dateUtils';
+import { getLocalDateString, getNextRecurrenceDate } from '../utils/dateUtils';
 
 const STORAGE_KEY = 'todo_items_storage_v1';
 
@@ -101,10 +101,25 @@ export const TodoItemsContextProvider = ({ children }) => {
   };
 
   const toggleItem = (idOrName) => {
+    const targetId = typeof idOrName === 'string' ? idOrName : idOrName?.id || idOrName?.name;
+    const targetItem = todoItems.find((it) => (it.id ? it.id === targetId : it.name === targetId));
+
     dispatch({
       type: TODO_ACTIONS.TOGGLE_ITEM,
       payload: typeof idOrName === 'string' ? { id: idOrName, name: idOrName } : idOrName,
     });
+
+    if (
+      showToast &&
+      targetItem &&
+      !targetItem.completed &&
+      targetItem.recurrence &&
+      targetItem.recurrence !== RECURRENCE_OPTIONS.NONE &&
+      !targetItem.recurrenceSpawned
+    ) {
+      const nextDate = getNextRecurrenceDate(targetItem.dueDate, targetItem.recurrence);
+      showToast(`Completed "${targetItem.name}" — next occurrence set for ${nextDate}`, 'info', 4000);
+    }
   };
 
   const togglePinItem = (idOrName) => {
@@ -160,16 +175,49 @@ export const TodoItemsContextProvider = ({ children }) => {
   };
 
   const clearAll = () => {
+    const previousItems = [...todoItems];
     dispatch({ type: TODO_ACTIONS.CLEAR_ALL });
     if (showToast) {
-      showToast('All tasks cleared', 'info');
+      if (previousItems.length > 0) {
+        showToast(
+          `Cleared all ${previousItems.length} tasks`,
+          'info',
+          5000,
+          {
+            label: 'Undo',
+            onClick: () => {
+              dispatch({ type: TODO_ACTIONS.SET_ITEMS, payload: previousItems });
+              showToast('Restored cleared tasks', 'success');
+            },
+          }
+        );
+      } else {
+        showToast('All tasks cleared', 'info');
+      }
     }
   };
 
   const clearCompleted = () => {
+    const previousItems = [...todoItems];
+    const removedCount = previousItems.filter((item) => item.completed).length;
     dispatch({ type: TODO_ACTIONS.CLEAR_COMPLETED });
     if (showToast) {
-      showToast('Completed tasks cleared', 'info');
+      if (removedCount > 0) {
+        showToast(
+          `Cleared ${removedCount} completed task${removedCount === 1 ? '' : 's'}`,
+          'info',
+          5000,
+          {
+            label: 'Undo',
+            onClick: () => {
+              dispatch({ type: TODO_ACTIONS.SET_ITEMS, payload: previousItems });
+              showToast('Restored completed tasks', 'success');
+            },
+          }
+        );
+      } else {
+        showToast('Completed tasks cleared', 'info');
+      }
     }
   };
 
