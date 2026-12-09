@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   RiPlayFill,
   RiPauseFill,
@@ -22,17 +22,38 @@ function PomodoroModal({ isOpen, onClose, task }) {
   const { showToast } = useToast();
 
   const [modeKey, setModeKey] = useState("WORK");
+  const [totalDuration, setTotalDuration] = useState(MODES.WORK.duration);
   const [timeLeft, setTimeLeft] = useState(MODES.WORK.duration);
   const [isRunning, setIsRunning] = useState(false);
+  const prevTitleRef = useRef(null);
 
   useEscapeKey(isOpen, onClose);
 
   const activeMode = MODES[modeKey];
 
   useEffect(() => {
+    setTotalDuration(MODES[modeKey].duration);
     setTimeLeft(MODES[modeKey].duration);
     setIsRunning(false);
   }, [modeKey, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isRunning) return undefined;
+    prevTitleRef.current = document.title;
+    return () => {
+      if (prevTitleRef.current !== null) {
+        document.title = prevTitleRef.current;
+        prevTitleRef.current = null;
+      }
+    };
+  }, [isOpen, isRunning]);
+
+  useEffect(() => {
+    if (!isOpen || !isRunning) return;
+    const mins = String(Math.floor(timeLeft / 60)).padStart(2, "0");
+    const secs = String(timeLeft % 60).padStart(2, "0");
+    document.title = `${mins}:${secs} · ${activeMode.label}`;
+  }, [isOpen, isRunning, timeLeft, activeMode.label]);
 
   useEffect(() => {
     let interval = null;
@@ -65,7 +86,12 @@ function PomodoroModal({ isOpen, onClose, task }) {
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
   const formattedTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
-  const progressPercent = ((activeMode.duration - timeLeft) / activeMode.duration) * 100;
+  const progressPercent = totalDuration > 0 ? ((totalDuration - timeLeft) / totalDuration) * 100 : 0;
+
+  const handleAddFiveMinutes = () => {
+    setTimeLeft((prev) => prev + 5 * 60);
+    setTotalDuration((prev) => prev + 5 * 60);
+  };
 
   return (
     <div
@@ -170,9 +196,18 @@ function PomodoroModal({ isOpen, onClose, task }) {
               </button>
               <button
                 type="button"
+                className="btn btn-outline-secondary btn-sm rounded-pill px-3"
+                onClick={handleAddFiveMinutes}
+                title="Add 5 minutes"
+              >
+                +5m
+              </button>
+              <button
+                type="button"
                 className="btn btn-outline-secondary rounded-circle p-2 d-inline-flex align-items-center justify-content-center"
                 onClick={() => {
                   setIsRunning(false);
+                  setTotalDuration(activeMode.duration);
                   setTimeLeft(activeMode.duration);
                 }}
                 title="Reset timer"
