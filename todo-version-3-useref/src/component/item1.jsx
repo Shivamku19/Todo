@@ -185,7 +185,7 @@ function Item1({ onnewitem }) {
               #{t}
               <button
                 type="button"
-                className="btn-close btn-close-white"
+                className="btn-close"
                 style={{ fontSize: "0.55rem" }}
                 onClick={() => handleRemoveTag(t)}
                 aria-label={`Remove tag ${t}`}

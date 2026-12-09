@@ -21,7 +21,7 @@ function Header({ onOpenShortcuts }) {
   };
 
   return (
-    <div className="d-flex align-items-center justify-content-between mb-4">
+    <header className="d-flex align-items-center justify-content-between mb-4">
       <div className="flex-grow-1 text-center">
         <h1 className="head mb-0">TODO APP</h1>
       </div>
@@ -56,7 +56,7 @@ function Header({ onOpenShortcuts }) {
           {theme === "dark" ? <RiSunLine size={20} className="text-warning" /> : <RiMoonClearLine size={20} />}
         </button>
       </div>
-    </div>
+    </header>
   );
 }
 
