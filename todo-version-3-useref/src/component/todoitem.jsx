@@ -315,8 +315,8 @@ function Todoitem({
       onDrop={allowDrag ? onDrop : undefined}
       onDragEnd={allowDrag ? onDragEnd : undefined}
     >
-      <div className="row kg-row align-items-center">
-        <div className="col-1 text-center d-flex align-items-center justify-content-center">
+      <div className="row kg-row align-items-center g-2">
+        <div className="col-auto d-flex align-items-center justify-content-center">
           {allowDrag && (
             <span
               className="drag-handle text-muted me-1"
@@ -366,7 +366,7 @@ function Todoitem({
             )}
           </button>
         </div>
-        <div className="col-5">
+        <div className="col" style={{ minWidth: 0 }}>
           <div className="d-flex align-items-center gap-1">
             <button
               type="button"
@@ -436,7 +436,7 @@ function Todoitem({
               ))}
           </div>
         </div>
-        <div className="col-3 small">
+        <div className="col-12 col-md-auto small">
           {dueStatus ? (
             <span
               className={`due-date-pill ${
@@ -454,7 +454,7 @@ function Todoitem({
             <span className="text-muted">No due date</span>
           )}
         </div>
-        <div className="col-3 text-end d-flex justify-content-end gap-1">
+        <div className="col-12 col-md-auto text-end d-flex justify-content-end gap-1">
           <button
             type="button"
             className={`btn btn-sm btns d-inline-flex align-items-center justify-content-center p-1 ${

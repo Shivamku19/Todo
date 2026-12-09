@@ -59,6 +59,15 @@
   color: #f8fafc !important;
 }
 
+[data-bs-theme="dark"] .modal-content {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color) !important;
+}
+
+.ring-active {
+  box-shadow: 0 0 0 2px var(--primary-color);
+}
+
 body {
   background-color: var(--bg-body);
   color: var(--text-main);
@@ -385,6 +394,10 @@ body {
   .task-filters-section .d-flex {
     flex-direction: column;
     align-items: stretch !important;
+  }
+
+  .todo-item-card .btns {
+    padding: 0.35rem 0.45rem;
   }
 }
 
