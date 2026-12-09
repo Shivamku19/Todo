@@ -164,6 +164,8 @@ export function todoReducer(state, action) {
         id: clonedId,
         name: `${original.name} (Copy)`,
         completed: false,
+        pomodoros: 0,
+        recurrenceSpawned: false,
         subtasks: Array.isArray(original.subtasks)
           ? original.subtasks.map((s) => ({
               ...s,

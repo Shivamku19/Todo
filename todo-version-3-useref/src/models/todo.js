@@ -44,27 +44,46 @@ export function createTodoItem({
   isPinned = false,
   pomodoros = 0,
   recurrence = RECURRENCE_OPTIONS.NONE,
+  completed = false,
+  recurrenceSpawned = false,
+  createdAt = '',
+  updatedAt = '',
 } = {}) {
   const timestamp = new Date().toISOString();
   const id = typeof crypto !== 'undefined' && crypto.randomUUID
     ? crypto.randomUUID()
     : 'todo_' + Date.now() + '_' + Math.random().toString(36).substring(2, 9);
 
+  const normalizedTags = Array.isArray(tags)
+    ? tags.map((tag) => String(tag).trim()).filter(Boolean)
+    : [];
+
+  const normalizedSubtasks = Array.isArray(subtasks)
+    ? subtasks
+        .filter((sub) => sub && typeof sub.title === 'string' && sub.title.trim())
+        .map((sub, idx) => ({
+          id: sub.id || `sub_${Date.now()}_${idx}_${Math.random().toString(36).substring(2, 6)}`,
+          title: sub.title.trim(),
+          completed: Boolean(sub.completed),
+        }))
+    : [];
+
   return {
     id,
     name: name.trim(),
-    description: description.trim(),
-    dueDate,
-    dueTime,
+    description: typeof description === 'string' ? description.trim() : '',
+    dueDate: typeof dueDate === 'string' ? dueDate : '',
+    dueTime: typeof dueTime === 'string' ? dueTime : '',
     priority: Object.values(PRIORITY_LEVELS).includes(priority) ? priority : PRIORITY_LEVELS.MEDIUM,
-    category: category.trim() || 'General',
-    tags: Array.isArray(tags) ? tags : [],
-    subtasks: Array.isArray(subtasks) ? subtasks : [],
+    category: typeof category === 'string' && category.trim() ? category.trim() : 'General',
+    tags: normalizedTags,
+    subtasks: normalizedSubtasks,
     isPinned: Boolean(isPinned),
-    pomodoros: Number(pomodoros) || 0,
+    pomodoros: Math.max(0, Number(pomodoros) || 0),
     recurrence: Object.values(RECURRENCE_OPTIONS).includes(recurrence) ? recurrence : RECURRENCE_OPTIONS.NONE,
-    completed: false,
-    createdAt: timestamp,
-    updatedAt: timestamp,
+    completed: Boolean(completed),
+    recurrenceSpawned: Boolean(recurrenceSpawned),
+    createdAt: typeof createdAt === 'string' && createdAt ? createdAt : timestamp,
+    updatedAt: typeof updatedAt === 'string' && updatedAt ? updatedAt : timestamp,
   };
 }
