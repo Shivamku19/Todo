@@ -83,6 +83,9 @@ function DataBackupModal({ isOpen, onClose }) {
       style={{ backgroundColor: "rgba(0, 0, 0, 0.5)", zIndex: 1050 }}
       role="dialog"
       aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && onClose) onClose();
+      }}
     >
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content border-0 shadow">

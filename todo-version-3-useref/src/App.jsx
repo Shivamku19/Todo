@@ -71,6 +71,9 @@ function AppContent() {
         taskInput?.focus();
       } else if (e.key === "Escape") {
         setIsShortcutsOpen(false);
+        if (isInput && document.activeElement instanceof HTMLElement) {
+          document.activeElement.blur();
+        }
       }
     };
 

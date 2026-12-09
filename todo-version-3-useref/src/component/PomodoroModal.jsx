@@ -73,6 +73,9 @@ function PomodoroModal({ isOpen, onClose, task }) {
       style={{ backgroundColor: "rgba(0, 0, 0, 0.5)", zIndex: 1060 }}
       role="dialog"
       aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && onClose) onClose();
+      }}
     >
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content border-0 shadow-lg">

@@ -20,6 +20,9 @@ function ConfirmModal({
       style={{ backgroundColor: "rgba(0, 0, 0, 0.45)", zIndex: 1060 }}
       role="dialog"
       aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && onCancel) onCancel();
+      }}
     >
       <div className="modal-dialog modal-dialog-centered modal-sm">
         <div className="modal-content border-0 shadow">

@@ -13,6 +13,12 @@ function SearchBar({ searchQuery, onSearchChange }) {
           placeholder="Search tasks by name or category..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              if (searchQuery) onSearchChange("");
+              e.currentTarget.blur();
+            }
+          }}
           aria-label="Search tasks"
         />
         {searchQuery && (

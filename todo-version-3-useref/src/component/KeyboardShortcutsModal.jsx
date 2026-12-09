@@ -17,6 +17,9 @@ function KeyboardShortcutsModal({ isOpen, onClose }) {
       style={{ backgroundColor: "rgba(0, 0, 0, 0.45)", zIndex: 1070 }}
       role="dialog"
       aria-modal="true"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && onClose) onClose();
+      }}
     >
       <div className="modal-dialog modal-dialog-centered">
         <div className="modal-content border-0 shadow">
