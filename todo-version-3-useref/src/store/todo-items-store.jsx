@@ -247,6 +247,21 @@ export const TodoItemsContextProvider = ({ children }) => {
     });
   };
 
+  const updateSubtask = (todoId, subtaskId, title) => {
+    if (!title || !title.trim()) return;
+    dispatch({
+      type: TODO_ACTIONS.UPDATE_SUBTASK,
+      payload: { todoId, subtaskId, title: title.trim() },
+    });
+  };
+
+  const clearCompletedSubtasks = (todoId) => {
+    dispatch({
+      type: TODO_ACTIONS.CLEAR_COMPLETED_SUBTASKS,
+      payload: { todoId },
+    });
+  };
+
   const importTodos = (importedList, replace = false) => {
     if (!Array.isArray(importedList)) return;
     const validItems = importedList
@@ -285,7 +300,9 @@ export const TodoItemsContextProvider = ({ children }) => {
         toggleAllCompleted,
         addSubtask,
         toggleSubtask,
+        updateSubtask,
         deleteSubtask,
+        clearCompletedSubtasks,
         importTodos,
       }}
     >

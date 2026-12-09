@@ -256,6 +256,36 @@ export function todoReducer(state, action) {
       });
     }
 
+    case TODO_ACTIONS.UPDATE_SUBTASK: {
+      const { todoId, subtaskId, title } = action.payload;
+      const trimmed = typeof title === 'string' ? title.trim() : '';
+      if (!trimmed) return state;
+      return state.map((item) => {
+        if (item.id !== todoId) return item;
+        const currentSubtasks = Array.isArray(item.subtasks) ? item.subtasks : [];
+        return {
+          ...item,
+          subtasks: currentSubtasks.map((sub) =>
+            sub.id === subtaskId ? { ...sub, title: trimmed } : sub
+          ),
+          updatedAt: new Date().toISOString(),
+        };
+      });
+    }
+
+    case TODO_ACTIONS.CLEAR_COMPLETED_SUBTASKS: {
+      const { todoId } = action.payload;
+      return state.map((item) => {
+        if (item.id !== todoId) return item;
+        const currentSubtasks = Array.isArray(item.subtasks) ? item.subtasks : [];
+        return {
+          ...item,
+          subtasks: currentSubtasks.filter((sub) => !sub.completed),
+          updatedAt: new Date().toISOString(),
+        };
+      });
+    }
+
     case TODO_ACTIONS.SET_ITEMS: {
       return Array.isArray(action.payload) ? action.payload : [];
     }

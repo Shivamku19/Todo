@@ -50,7 +50,9 @@ function Todoitem({
   const {
     addSubtask,
     toggleSubtask,
+    updateSubtask,
     deleteSubtask,
+    clearCompletedSubtasks,
     togglePinItem,
     duplicateItem,
     moveItemUp,
@@ -71,6 +73,8 @@ function Todoitem({
   const [editedDesc, setEditedDesc] = useState(item?.description || "");
   const [showSubtasks, setShowSubtasks] = useState(false);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState("");
+  const [editingSubtaskId, setEditingSubtaskId] = useState(null);
+  const [editingSubtaskTitle, setEditingSubtaskTitle] = useState("");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false);
 
@@ -534,11 +538,22 @@ function Todoitem({
             <span className="small fw-semibold text-secondary">
               Subtasks ({completedSubtasks}/{totalSubtasks})
             </span>
-            {totalSubtasks > 0 && (
-              <span className="small text-muted">
-                {Math.round((completedSubtasks / totalSubtasks) * 100)}%
-              </span>
-            )}
+            <div className="d-flex align-items-center gap-2">
+              {completedSubtasks > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm text-decoration-none text-danger p-0 small"
+                  onClick={() => clearCompletedSubtasks && clearCompletedSubtasks(item.id)}
+                >
+                  Clear done
+                </button>
+              )}
+              {totalSubtasks > 0 && (
+                <span className="small text-muted">
+                  {Math.round((completedSubtasks / totalSubtasks) * 100)}%
+                </span>
+              )}
+            </div>
           </div>
           {totalSubtasks > 0 && (
             <div className="progress mb-2" style={{ height: "4px" }}>
@@ -555,40 +570,105 @@ function Todoitem({
                 key={sub.id}
                 className="d-flex align-items-center justify-content-between p-1 rounded bg-light"
               >
-                <div
-                  className="d-flex align-items-center gap-2 flex-grow-1"
-                  style={{ cursor: "pointer" }}
-                  onClick={() => {
-                    playPopSound();
-                    if (toggleSubtask) toggleSubtask(item.id, sub.id);
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    className="form-check-input mt-0"
-                    checked={Boolean(sub.completed)}
-                    onChange={() => {
-                      playPopSound();
-                      if (toggleSubtask) toggleSubtask(item.id, sub.id);
+                {editingSubtaskId === sub.id ? (
+                  <form
+                    className="d-flex align-items-center gap-1 flex-grow-1"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (editingSubtaskTitle.trim() && updateSubtask) {
+                        updateSubtask(item.id, sub.id, editingSubtaskTitle.trim());
+                      }
+                      setEditingSubtaskId(null);
+                      setEditingSubtaskTitle("");
                     }}
-                    aria-label={sub.title}
-                  />
-                  <span
-                    className={`small ${
-                      sub.completed ? "text-decoration-line-through text-muted" : ""
-                    }`}
                   >
-                    {sub.title}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-link text-danger p-0 ms-2"
-                  onClick={() => deleteSubtask && deleteSubtask(item.id, sub.id)}
-                  title="Delete subtask"
-                >
-                  <RiCloseLine size={16} />
-                </button>
+                    <input
+                      type="text"
+                      className="form-control form-control-sm"
+                      value={editingSubtaskTitle}
+                      onChange={(e) => setEditingSubtaskTitle(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") {
+                          setEditingSubtaskId(null);
+                          setEditingSubtaskTitle("");
+                        }
+                      }}
+                      autoFocus
+                    />
+                    <button type="submit" className="btn btn-sm btn-success p-1" title="Save subtask">
+                      <RiCheckLine size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-secondary p-1"
+                      onClick={() => {
+                        setEditingSubtaskId(null);
+                        setEditingSubtaskTitle("");
+                      }}
+                      title="Cancel"
+                    >
+                      <RiCloseLine size={14} />
+                    </button>
+                  </form>
+                ) : (
+                  <>
+                    <div
+                      className="d-flex align-items-center gap-2 flex-grow-1"
+                      style={{ cursor: "pointer" }}
+                      onClick={() => {
+                        playPopSound();
+                        if (toggleSubtask) toggleSubtask(item.id, sub.id);
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        className="form-check-input mt-0"
+                        checked={Boolean(sub.completed)}
+                        onClick={(e) => e.stopPropagation()}
+                        onChange={() => {
+                          playPopSound();
+                          if (toggleSubtask) toggleSubtask(item.id, sub.id);
+                        }}
+                        aria-label={sub.title}
+                      />
+                      <span
+                        className={`small ${
+                          sub.completed ? "text-decoration-line-through text-muted" : ""
+                        }`}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          setEditingSubtaskId(sub.id);
+                          setEditingSubtaskTitle(sub.title);
+                        }}
+                      >
+                        {sub.title}
+                      </span>
+                    </div>
+                    <div className="d-flex align-items-center gap-1 ms-2">
+                      <button
+                        type="button"
+                        className="btn btn-link text-secondary p-0"
+                        onClick={() => {
+                          setEditingSubtaskId(sub.id);
+                          setEditingSubtaskTitle(sub.title);
+                        }}
+                        title="Edit subtask"
+                        aria-label={`Edit subtask ${sub.title}`}
+                      >
+                        <RiEditLine size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-link text-danger p-0"
+                        onClick={() => deleteSubtask && deleteSubtask(item.id, sub.id)}
+                        title="Delete subtask"
+                        aria-label={`Delete subtask ${sub.title}`}
+                      >
+                        <RiCloseLine size={16} />
+                      </button>
+                    </div>
+                  </>
+                )}
               </div>
             ))}
           </div>
