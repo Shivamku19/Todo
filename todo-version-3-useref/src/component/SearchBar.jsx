@@ -2,15 +2,15 @@ import { RiSearchLine, RiCloseLine } from "react-icons/ri";
 
 function SearchBar({ searchQuery, onSearchChange }) {
   return (
-    <div className="search-bar-container my-3">
-      <div className="input-group">
+    <div className="search-bar-container">
+      <div className="input-group input-group-sm">
         <span className="input-group-text bg-body border-end-0 text-muted">
           <RiSearchLine size={18} />
         </span>
         <input
           type="text"
           className="form-control border-start-0 border-end-0 ps-0"
-          placeholder="Search tasks by name, notes, category, or tags..."
+          placeholder="Search tasks..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           onKeyDown={(e) => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   RiDeleteBin5Line,
   RiCheckboxCircleFill,
@@ -18,6 +18,7 @@ import {
   RiTimerLine,
   RiDraggable,
   RiPlayCircleLine,
+  RiMore2Fill,
 } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
 import ConfirmModal from "./ConfirmModal";
@@ -85,6 +86,19 @@ function Todoitem({
   const [editingSubtaskTitle, setEditingSubtaskTitle] = useState("");
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isPomodoroOpen, setIsPomodoroOpen] = useState(false);
+  const [showCardMenu, setShowCardMenu] = useState(false);
+  const cardMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!showCardMenu) return undefined;
+    const handleOutside = (e) => {
+      if (cardMenuRef.current && !cardMenuRef.current.contains(e.target)) {
+        setShowCardMenu(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, [showCardMenu]);
 
   const subtasks = Array.isArray(item?.subtasks) ? item.subtasks : [];
   const completedSubtasks = subtasks.filter((s) => s.completed).length;
@@ -459,8 +473,8 @@ function Todoitem({
               ))}
           </div>
         </div>
-        <div className="col-12 col-md-auto small">
-          {dueStatus ? (
+        {dueStatus && (
+          <div className="col-12 col-md-auto small">
             <span
               className={`due-date-pill ${
                 dueStatus.type === "overdue"
@@ -473,62 +487,26 @@ function Todoitem({
               <RiCalendarLine size={13} className="me-1 align-text-bottom" />
               {dueStatus.text}
             </span>
-          ) : (
-            <span className="text-muted">No due date</span>
-          )}
-        </div>
-        <div className="col-12 col-md-auto text-end d-flex justify-content-end gap-1">
-          {!isCompleted && setTaskStatus && (
+          </div>
+        )}
+        <div className="col-auto ms-auto d-flex align-items-center justify-content-end gap-1">
+          {(totalSubtasks > 0 || showSubtasks) && (
             <button
               type="button"
-              className={`btn btn-sm btns d-inline-flex align-items-center justify-content-center p-1 ${
-                isInProgress ? "btn-primary text-white" : "btn-outline-secondary"
+              className={`btn btn-sm d-inline-flex align-items-center justify-content-center px-2 py-1 ${
+                showSubtasks ? "btn-primary text-white" : "btn-outline-secondary"
               }`}
-              onClick={() =>
-                setTaskStatus(
-                  targetIdentifier,
-                  isInProgress ? TASK_STATUS.TODO : TASK_STATUS.IN_PROGRESS
-                )
-              }
-              aria-label={isInProgress ? "Move back to To Do" : "Mark as In Progress"}
-              title={isInProgress ? "Move back to To Do" : "Mark as In Progress"}
+              onClick={() => setShowSubtasks(!showSubtasks)}
+              aria-label="Toggle subtasks checklist"
+              title={`${completedSubtasks}/${totalSubtasks} subtasks completed`}
             >
-              <RiPlayCircleLine size={16} />
+              <RiListCheck2 size={15} />
+              <span className="ms-1 small">{completedSubtasks}/{totalSubtasks}</span>
             </button>
           )}
           <button
             type="button"
-            className={`btn btn-sm btns d-inline-flex align-items-center justify-content-center p-1 ${
-              showSubtasks ? "btn-primary text-white" : "btn-outline-secondary"
-            }`}
-            onClick={() => setShowSubtasks(!showSubtasks)}
-            aria-label="Toggle subtasks checklist"
-            title={totalSubtasks > 0 ? `${completedSubtasks}/${totalSubtasks} subtasks completed` : "Add checklist"}
-          >
-            <RiListCheck2 size={16} />
-            {totalSubtasks > 0 && <span className="ms-1 small">{completedSubtasks}/{totalSubtasks}</span>}
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline-secondary btns d-inline-flex align-items-center justify-content-center p-1"
-            onClick={() => setIsPomodoroOpen(true)}
-            aria-label={`Start Pomodoro for ${todoname}`}
-            title="Start Pomodoro focus session"
-          >
-            <RiTimerLine size={16} />
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline-secondary btns d-inline-flex align-items-center justify-content-center p-1"
-            onClick={() => duplicateItem && duplicateItem(targetIdentifier)}
-            aria-label={`Duplicate ${todoname}`}
-            title="Duplicate task"
-          >
-            <RiFileCopyLine size={16} />
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline-secondary btns d-inline-flex align-items-center justify-content-center p-1"
+            className="btn btn-sm btn-link text-secondary p-1 card-action-btn"
             onClick={startEditing}
             aria-label={`Edit ${todoname}`}
             title="Edit task"
@@ -537,13 +515,80 @@ function Todoitem({
           </button>
           <button
             type="button"
-            className="btn btn-danger btns d-inline-flex align-items-center justify-content-center p-1"
+            className="btn btn-sm btn-link text-danger p-1 card-action-btn"
             onClick={() => setIsDeleteModalOpen(true)}
             aria-label={`Delete ${todoname}`}
             title="Delete task"
           >
             <RiDeleteBin5Line size={16} />
           </button>
+          <div className="position-relative" ref={cardMenuRef}>
+            <button
+              type="button"
+              className="btn btn-sm btn-link text-secondary p-1 card-action-btn"
+              onClick={() => setShowCardMenu((prev) => !prev)}
+              aria-label={`More actions for ${todoname}`}
+              title="More actions"
+            >
+              <RiMore2Fill size={16} />
+            </button>
+            {showCardMenu && (
+              <div
+                className="dropdown-menu show dropdown-menu-end shadow-sm p-1"
+                style={{ minWidth: "185px", position: "absolute", right: 0, top: "100%", zIndex: 1030 }}
+              >
+                <button
+                  type="button"
+                  className="dropdown-item rounded d-flex align-items-center gap-2 small py-1"
+                  onClick={() => {
+                    setShowSubtasks((prev) => !prev);
+                    setShowCardMenu(false);
+                  }}
+                >
+                  <RiListCheck2 size={15} />
+                  <span>{showSubtasks ? "Hide Checklist" : "Checklist / Subtasks"}</span>
+                </button>
+                {!isCompleted && setTaskStatus && (
+                  <button
+                    type="button"
+                    className="dropdown-item rounded d-flex align-items-center gap-2 small py-1"
+                    onClick={() => {
+                      setTaskStatus(
+                        targetIdentifier,
+                        isInProgress ? TASK_STATUS.TODO : TASK_STATUS.IN_PROGRESS
+                      );
+                      setShowCardMenu(false);
+                    }}
+                  >
+                    <RiPlayCircleLine size={15} className="text-primary" />
+                    <span>{isInProgress ? "Move to To Do" : "Mark In Progress"}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="dropdown-item rounded d-flex align-items-center gap-2 small py-1"
+                  onClick={() => {
+                    setIsPomodoroOpen(true);
+                    setShowCardMenu(false);
+                  }}
+                >
+                  <RiTimerLine size={15} className="text-danger" />
+                  <span>Pomodoro Focus</span>
+                </button>
+                <button
+                  type="button"
+                  className="dropdown-item rounded d-flex align-items-center gap-2 small py-1"
+                  onClick={() => {
+                    if (duplicateItem) duplicateItem(targetIdentifier);
+                    setShowCardMenu(false);
+                  }}
+                >
+                  <RiFileCopyLine size={15} />
+                  <span>Duplicate Task</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
