@@ -9,6 +9,7 @@ import TaskStats from "./component/TaskStats";
 import ViewSwitcher from "./component/ViewSwitcher";
 import KanbanBoard from "./component/KanbanBoard";
 import CalendarView from "./component/CalendarView";
+import BulkActionBar from "./component/BulkActionBar";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
@@ -34,7 +35,15 @@ function getStoredPref(key, validValues, fallback) {
 }
 
 function AppContent() {
-  const { todoItems, clearAll, clearCompleted, toggleAllCompleted } = useTodo();
+  const {
+    todoItems,
+    clearAll,
+    clearCompleted,
+    toggleAllCompleted,
+    bulkComplete,
+    bulkDelete,
+    bulkUpdatePriority,
+  } = useTodo();
   const [filter, setFilter] = useState(() => getStoredPref(FILTER_STORAGE_KEY, VALID_FILTERS, "all"));
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState(() => getStoredPref(SORT_STORAGE_KEY, VALID_SORTS, "default"));
@@ -42,6 +51,8 @@ function AppContent() {
   const [selectedTag, setSelectedTag] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedPriority, setSelectedPriority] = useState("all");
+  const [isSelectionMode, setIsSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
   useEffect(() => {
@@ -192,6 +203,23 @@ function AppContent() {
     setSelectedPriority("all");
   };
 
+  const validSelectedIds = selectedIds.filter((id) =>
+    sortedItems.some((item) => (item.id || item.name) === id)
+  );
+
+  const handleToggleSelectId = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleToggleSelectionMode = () => {
+    setIsSelectionMode((prev) => {
+      if (prev) setSelectedIds([]);
+      return !prev;
+    });
+  };
+
   return (
     <div className={`todo-container container py-4 ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
       <Header onOpenShortcuts={() => setIsShortcutsOpen(true)} />
@@ -223,7 +251,32 @@ function AppContent() {
         onSelectCategory={setSelectedCategory}
         selectedPriority={selectedPriority}
         onSelectPriority={setSelectedPriority}
+        isSelectionMode={isSelectionMode}
+        onToggleSelectionMode={viewMode === "list" ? handleToggleSelectionMode : undefined}
       />
+      {viewMode === "list" && isSelectionMode && (
+        <BulkActionBar
+          selectedCount={validSelectedIds.length}
+          totalVisibleCount={sortedItems.length}
+          onSelectAll={() => setSelectedIds(sortedItems.map((item) => item.id || item.name))}
+          onDeselectAll={() => setSelectedIds([])}
+          onBulkComplete={() => {
+            bulkComplete(validSelectedIds);
+            setSelectedIds([]);
+          }}
+          onBulkDelete={() => {
+            bulkDelete(validSelectedIds);
+            setSelectedIds([]);
+          }}
+          onBulkPriority={(priority) => {
+            bulkUpdatePriority(validSelectedIds, priority);
+          }}
+          onExitSelection={() => {
+            setIsSelectionMode(false);
+            setSelectedIds([]);
+          }}
+        />
+      )}
       {viewMode !== "calendar" && (
         <Welcomemess
           todoitems={sortedItems}
@@ -246,6 +299,9 @@ function AppContent() {
               onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
               selectedCategory={selectedCategory}
               onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
+              isSelectionMode={isSelectionMode}
+              selectedIds={validSelectedIds}
+              onToggleSelect={handleToggleSelectId}
             />
           )
         )

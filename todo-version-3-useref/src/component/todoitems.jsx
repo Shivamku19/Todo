@@ -13,6 +13,9 @@ const Todoitems = ({
   onSelectTag,
   selectedCategory = null,
   onSelectCategory,
+  isSelectionMode = false,
+  selectedIds = [],
+  onToggleSelect,
 }) => {
   const context = useTodo();
   const [draggedId, setDraggedId] = useState(null);
@@ -79,6 +82,9 @@ const Todoitems = ({
             onSelectTag={onSelectTag}
             selectedCategory={selectedCategory}
             onSelectCategory={onSelectCategory}
+            isSelectionMode={isSelectionMode}
+            isSelected={selectedIds.includes(itemId)}
+            onToggleSelect={() => onToggleSelect && onToggleSelect(itemId)}
           />
         );
       })}

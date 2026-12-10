@@ -46,6 +46,9 @@ function Todoitem({
   onSelectTag,
   selectedCategory = null,
   onSelectCategory,
+  isSelectionMode = false,
+  isSelected = false,
+  onToggleSelect,
 }) {
   const {
     addSubtask,
@@ -317,6 +320,16 @@ function Todoitem({
     >
       <div className="row kg-row align-items-center g-2">
         <div className="col-auto d-flex align-items-center justify-content-center">
+          {isSelectionMode && (
+            <input
+              type="checkbox"
+              className="form-check-input me-2 mt-0"
+              checked={isSelected}
+              onChange={() => onToggleSelect && onToggleSelect()}
+              aria-label={`Select ${todoname}`}
+              style={{ cursor: "pointer" }}
+            />
+          )}
           {allowDrag && (
             <span
               className="drag-handle text-muted me-1"

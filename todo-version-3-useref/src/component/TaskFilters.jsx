@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { RiDatabase2Line, RiBarChartBoxLine, RiPrinterLine, RiFilterOffLine } from "react-icons/ri";
+import {
+  RiDatabase2Line,
+  RiBarChartBoxLine,
+  RiPrinterLine,
+  RiFilterOffLine,
+  RiCheckboxMultipleLine,
+} from "react-icons/ri";
 import DataBackupModal from "./DataBackupModal";
 import ConfirmModal from "./ConfirmModal";
 import ProductivityStatsModal from "./ProductivityStatsModal";
@@ -26,6 +32,8 @@ function TaskFilters({
   onSelectCategory = () => {},
   selectedPriority = "all",
   onSelectPriority = () => {},
+  isSelectionMode = false,
+  onToggleSelectionMode,
 }) {
   const { todoItems } = useTodo();
   const [isBackupOpen, setIsBackupOpen] = useState(false);
@@ -98,6 +106,19 @@ function TaskFilters({
               </option>
             ))}
           </select>
+          {counts.all > 0 && onToggleSelectionMode && (
+            <button
+              type="button"
+              className={`btn btn-sm d-inline-flex align-items-center gap-1 ${
+                isSelectionMode ? "btn-primary" : "btn-outline-secondary"
+              }`}
+              onClick={onToggleSelectionMode}
+              title="Toggle multi-select mode"
+            >
+              <RiCheckboxMultipleLine size={15} />
+              <span>Select</span>
+            </button>
+          )}
           {counts.all > 0 && (
             <button
               type="button"

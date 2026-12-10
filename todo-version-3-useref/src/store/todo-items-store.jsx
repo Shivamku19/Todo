@@ -248,6 +248,51 @@ export const TodoItemsContextProvider = ({ children }) => {
     dispatch({ type: TODO_ACTIONS.MARK_ALL_COMPLETED });
   };
 
+  const bulkComplete = (ids) => {
+    if (!Array.isArray(ids) || ids.length === 0) return;
+    dispatch({
+      type: TODO_ACTIONS.BULK_COMPLETE,
+      payload: { ids },
+    });
+    if (showToast) {
+      showToast(`Completed ${ids.length} selected task${ids.length === 1 ? '' : 's'}`, 'success');
+    }
+  };
+
+  const bulkDelete = (ids) => {
+    if (!Array.isArray(ids) || ids.length === 0) return;
+    const previousItems = [...todoItems];
+    dispatch({
+      type: TODO_ACTIONS.BULK_DELETE,
+      payload: { ids },
+    });
+    if (showToast) {
+      showToast(
+        `Deleted ${ids.length} selected task${ids.length === 1 ? '' : 's'}`,
+        'info',
+        5000,
+        {
+          label: 'Undo',
+          onClick: () => {
+            dispatch({ type: TODO_ACTIONS.SET_ITEMS, payload: previousItems });
+            showToast('Restored deleted tasks', 'success');
+          },
+        }
+      );
+    }
+  };
+
+  const bulkUpdatePriority = (ids, priority) => {
+    if (!Array.isArray(ids) || ids.length === 0) return;
+    dispatch({
+      type: TODO_ACTIONS.BULK_UPDATE_PRIORITY,
+      payload: { ids, priority },
+    });
+    if (showToast) {
+      showToast(`Updated priority for ${ids.length} task${ids.length === 1 ? '' : 's'}`, 'info');
+    }
+  };
+
   const addSubtask = (todoId, title) => {
     if (!title || !title.trim()) return;
     dispatch({
@@ -322,6 +367,9 @@ export const TodoItemsContextProvider = ({ children }) => {
         clearAll,
         clearCompleted,
         toggleAllCompleted,
+        bulkComplete,
+        bulkDelete,
+        bulkUpdatePriority,
         addSubtask,
         toggleSubtask,
         updateSubtask,

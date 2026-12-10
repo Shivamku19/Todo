@@ -1,5 +1,5 @@
 import { TODO_ACTIONS } from './todo-action-types.js';
-import { createTodoItem, RECURRENCE_OPTIONS, TASK_STATUS } from '../models/todo.js';
+import { createTodoItem, PRIORITY_LEVELS, RECURRENCE_OPTIONS, TASK_STATUS } from '../models/todo.js';
 import { getNextRecurrenceDate } from '../utils/dateUtils.js';
 
 function applyCompletionTransition(item, nextCompleted, nextStatus) {
@@ -240,6 +240,41 @@ export function todoReducer(state, action) {
         status: nextCompleted ? TASK_STATUS.DONE : TASK_STATUS.TODO,
         updatedAt: new Date().toISOString(),
       }));
+    }
+
+    case TODO_ACTIONS.BULK_COMPLETE: {
+      const ids = new Set(action.payload?.ids || []);
+      if (ids.size === 0) return state;
+      const newState = [];
+      for (const item of state) {
+        const identifier = item.id || item.name;
+        if (!ids.has(identifier) || item.completed) {
+          newState.push(item);
+          continue;
+        }
+        newState.push(...applyCompletionTransition(item, true, TASK_STATUS.DONE));
+      }
+      return newState;
+    }
+
+    case TODO_ACTIONS.BULK_DELETE: {
+      const ids = new Set(action.payload?.ids || []);
+      if (ids.size === 0) return state;
+      return state.filter((item) => !ids.has(item.id || item.name));
+    }
+
+    case TODO_ACTIONS.BULK_UPDATE_PRIORITY: {
+      const { ids = [], priority } = action.payload || {};
+      const idSet = new Set(ids);
+      if (idSet.size === 0 || !Object.values(PRIORITY_LEVELS).includes(priority)) return state;
+      return state.map((item) => {
+        if (!idSet.has(item.id || item.name)) return item;
+        return {
+          ...item,
+          priority,
+          updatedAt: new Date().toISOString(),
+        };
+      });
     }
 
     case TODO_ACTIONS.ADD_SUBTASK: {
