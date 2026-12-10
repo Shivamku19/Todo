@@ -456,6 +456,56 @@ body {
   border-color: rgba(251, 191, 36, 0.4);
 }
 
+[data-bs-theme="dark"] .kanban-column {
+  background-color: #0f172a;
+  border-color: var(--border-color) !important;
+}
+
+[data-bs-theme="dark"] .kanban-card {
+  background-color: #1e293b;
+  border-color: var(--border-color) !important;
+}
+
+[data-bs-theme="dark"] .calendar-grid,
+[data-bs-theme="dark"] .calendar-cell {
+  background-color: #1e293b;
+  border-color: var(--border-color) !important;
+}
+
+[data-bs-theme="dark"] .calendar-weekday,
+[data-bs-theme="dark"] .calendar-cell-empty {
+  background-color: #0f172a;
+}
+
+[data-bs-theme="dark"] .calendar-task-pill {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+[data-bs-theme="dark"] .calendar-day-panel,
+[data-bs-theme="dark"] .bulk-action-bar {
+  background-color: #0f172a;
+  border-color: var(--border-color) !important;
+}
+
+[data-bs-theme="dark"] .search-highlight {
+  background-color: #854d0e;
+  color: #fef9c3;
+}
+
+.bulk-action-bar {
+  background-color: var(--bg-body);
+}
+
+.calendar-day-panel {
+  background-color: var(--bg-body);
+}
+
+.kanban-cards {
+  max-height: 480px;
+  overflow-y: auto;
+}
+
 .due-date-pill {
   font-size: 0.75rem;
   display: inline-flex;
@@ -497,6 +547,24 @@ body {
   .todo-item-card .btns {
     padding: 0.35rem 0.45rem;
   }
+
+  .calendar-cell {
+    min-height: 62px;
+    padding: 0.35rem !important;
+  }
+
+  .calendar-task-pill {
+    font-size: 0.65rem;
+  }
+
+  .view-switcher {
+    width: 100%;
+  }
+
+  .view-switcher .btn {
+    flex: 1;
+    justify-content: center;
+  }
 }
 
 @media print {
@@ -516,6 +584,8 @@ body {
   .task-input-form,
   .search-bar-container,
   .task-filters-section,
+  .view-switcher,
+  .bulk-action-bar,
   .toast-container-custom,
   .modal,
   .reorder-btns,
