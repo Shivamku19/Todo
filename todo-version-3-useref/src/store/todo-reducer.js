@@ -73,6 +73,40 @@ export function todoReducer(state, action) {
       return state.filter((item) => (item.id ? item.id !== targetId : item.name !== targetId));
     }
 
+    case TODO_ACTIONS.SOFT_DELETE_ITEM: {
+      const targetId = action.payload.id || action.payload.name;
+      const now = new Date().toISOString();
+      return state.map((item) => {
+        const matches = item.id ? item.id === targetId : item.name === targetId;
+        if (!matches) return item;
+        return {
+          ...item,
+          trashed: true,
+          trashedAt: now,
+          updatedAt: now,
+        };
+      });
+    }
+
+    case TODO_ACTIONS.RESTORE_FROM_TRASH: {
+      const targetId = action.payload.id || action.payload.name;
+      const now = new Date().toISOString();
+      return state.map((item) => {
+        const matches = item.id ? item.id === targetId : item.name === targetId;
+        if (!matches) return item;
+        return {
+          ...item,
+          trashed: false,
+          trashedAt: '',
+          updatedAt: now,
+        };
+      });
+    }
+
+    case TODO_ACTIONS.EMPTY_TRASH: {
+      return state.filter((item) => !item.trashed);
+    }
+
     case TODO_ACTIONS.RESTORE_ITEM: {
       const { item, index } = action.payload;
       if (!item) return state;
@@ -228,18 +262,22 @@ export function todoReducer(state, action) {
     }
 
     case TODO_ACTIONS.CLEAR_COMPLETED: {
-      return state.filter((item) => !item.completed);
+      return state.filter((item) => item.trashed || !item.completed);
     }
 
     case TODO_ACTIONS.MARK_ALL_COMPLETED: {
-      const allCompleted = state.length > 0 && state.every((item) => item.completed);
+      const activeItems = state.filter((item) => !item.trashed);
+      const allCompleted = activeItems.length > 0 && activeItems.every((item) => item.completed);
       const nextCompleted = !allCompleted;
-      return state.map((item) => ({
-        ...item,
-        completed: nextCompleted,
-        status: nextCompleted ? TASK_STATUS.DONE : TASK_STATUS.TODO,
-        updatedAt: new Date().toISOString(),
-      }));
+      return state.map((item) => {
+        if (item.trashed) return item;
+        return {
+          ...item,
+          completed: nextCompleted,
+          status: nextCompleted ? TASK_STATUS.DONE : TASK_STATUS.TODO,
+          updatedAt: new Date().toISOString(),
+        };
+      });
     }
 
     case TODO_ACTIONS.BULK_COMPLETE: {

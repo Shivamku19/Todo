@@ -22,7 +22,7 @@ const Todoitems = ({
   const [draggedId, setDraggedId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
   const items = propItems !== undefined ? propItems : context.todoItems;
-  const handleDelete = ondeleteclk || context.deleteItem;
+  const handleDelete = ondeleteclk || context.softDeleteItem || context.deleteItem;
   const handleToggle = ontoggleclk || context.toggleItem;
   const handleUpdate = onupdateclk || context.updateItem;
   const allowReorder = canReorder && (sortBy === 'manual' || sortBy === 'default');

@@ -100,6 +100,58 @@ export const TodoItemsContextProvider = ({ children }) => {
     }
   };
 
+  const restoreFromTrash = (idOrName) => {
+    const targetId = typeof idOrName === 'string' ? idOrName : idOrName?.id || idOrName?.name;
+    const targetItem = todoItems.find((it) => (it.id ? it.id === targetId : it.name === targetId));
+
+    dispatch({
+      type: TODO_ACTIONS.RESTORE_FROM_TRASH,
+      payload: typeof idOrName === 'string' ? { id: idOrName, name: idOrName } : idOrName,
+    });
+    if (showToast && targetItem) {
+      showToast(`Restored "${targetItem.name}" from Trash`, 'success');
+    }
+  };
+
+  const softDeleteItem = (idOrName) => {
+    const targetId = typeof idOrName === 'string' ? idOrName : idOrName?.id || idOrName?.name;
+    const targetItem = todoItems.find((it) => (it.id ? it.id === targetId : it.name === targetId));
+
+    dispatch({
+      type: TODO_ACTIONS.SOFT_DELETE_ITEM,
+      payload: typeof idOrName === 'string' ? { id: idOrName, name: idOrName } : idOrName,
+    });
+
+    if (showToast) {
+      if (targetItem) {
+        showToast(
+          `Moved "${targetItem.name}" to Trash`,
+          'info',
+          5000,
+          {
+            label: 'Undo',
+            onClick: () => restoreFromTrash(targetId),
+          }
+        );
+      } else {
+        showToast('Moved task to Trash', 'info');
+      }
+    }
+  };
+
+  const emptyTrash = () => {
+    const trashedCount = todoItems.filter((it) => it.trashed).length;
+    dispatch({ type: TODO_ACTIONS.EMPTY_TRASH });
+    if (showToast) {
+      showToast(
+        trashedCount > 0
+          ? `Permanently deleted ${trashedCount} trashed task${trashedCount === 1 ? '' : 's'}`
+          : 'Trash emptied',
+        'info'
+      );
+    }
+  };
+
   const toggleItem = (idOrName) => {
     const targetId = typeof idOrName === 'string' ? idOrName : idOrName?.id || idOrName?.name;
     const targetItem = todoItems.find((it) => (it.id ? it.id === targetId : it.name === targetId));
@@ -354,6 +406,9 @@ export const TodoItemsContextProvider = ({ children }) => {
         todoItems,
         addNewItem,
         deleteItem,
+        softDeleteItem,
+        restoreFromTrash,
+        emptyTrash,
         restoreItem,
         moveItemUp,
         moveItemDown,

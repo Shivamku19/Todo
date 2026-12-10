@@ -48,6 +48,7 @@ function TaskFilters({
     { key: 'starred', label: 'Starred', count: counts.starred || 0 },
     { key: 'today', label: 'Today', count: counts.today || 0 },
     { key: 'overdue', label: 'Overdue', count: counts.overdue || 0, highlightDanger: true },
+    { key: 'trash', label: 'Trash', count: counts.trash || 0 },
   ];
 
   const allCompleted = counts.all > 0 && counts.all === counts.completed;
@@ -264,7 +265,7 @@ function TaskFilters({
       <ProductivityStatsModal
         isOpen={isStatsOpen}
         onClose={() => setIsStatsOpen(false)}
-        todoItems={todoItems}
+        todoItems={todoItems.filter((t) => !t.trashed)}
       />
       <ConfirmModal
         isOpen={isClearModalOpen}

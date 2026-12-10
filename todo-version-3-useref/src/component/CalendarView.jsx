@@ -22,7 +22,8 @@ const PRIORITY_DOT_CLASS = {
 };
 
 function CalendarView({ todoitems = [] }) {
-  const { toggleItem, deleteItem, addNewItem } = useTodo();
+  const { toggleItem, softDeleteItem, deleteItem, addNewItem } = useTodo();
+  const handleDelete = softDeleteItem || deleteItem;
   const now = new Date();
   const [viewYear, setViewYear] = useState(now.getFullYear());
   const [viewMonth, setViewMonth] = useState(now.getMonth());
@@ -300,7 +301,7 @@ function CalendarView({ todoitems = [] }) {
                   <button
                     type="button"
                     className="btn btn-sm btn-link text-danger p-0 flex-shrink-0"
-                    onClick={() => deleteItem(taskId)}
+                    onClick={() => handleDelete(taskId)}
                     aria-label={`Delete ${task.name}`}
                   >
                     <RiDeleteBin5Line size={15} />

@@ -34,7 +34,8 @@ function getEffectiveStatus(item) {
 }
 
 function KanbanBoard({ todoitems = [], searchQuery = "" }) {
-  const { setTaskStatus, deleteItem } = useTodo();
+  const { setTaskStatus, softDeleteItem, deleteItem } = useTodo();
+  const handleDelete = softDeleteItem || deleteItem;
   const [draggedTask, setDraggedTask] = useState(null);
   const [dragOverCol, setDragOverCol] = useState(null);
 
@@ -219,7 +220,7 @@ function KanbanBoard({ todoitems = [], searchQuery = "" }) {
                           <button
                             type="button"
                             className="btn btn-sm btn-link text-danger p-0"
-                            onClick={() => deleteItem(itemId)}
+                            onClick={() => handleDelete(itemId)}
                             title="Delete task"
                             aria-label={`Delete ${item.name}`}
                           >

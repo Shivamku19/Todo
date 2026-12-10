@@ -4,9 +4,10 @@ import { RiSparklingLine, RiInboxLine, RiCheckboxCircleLine } from "react-icons/
 
 const Welcomemess = ({ todoitems: propItems, hasActiveFilters = false, onResetFilters }) => {
   const context = useTodo();
-  const items = propItems !== undefined ? propItems : context.todoItems;
-  const totalStoreTasks = context.todoItems.length;
-  const activeStoreTasks = context.todoItems.filter((t) => !t.completed).length;
+  const nonTrashed = context.todoItems.filter((t) => !t.trashed);
+  const items = propItems !== undefined ? propItems : nonTrashed;
+  const totalStoreTasks = nonTrashed.length;
+  const activeStoreTasks = nonTrashed.filter((t) => !t.completed).length;
 
   if (items.length > 0) return null;
 

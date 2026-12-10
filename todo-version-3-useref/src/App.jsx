@@ -10,6 +10,7 @@ import ViewSwitcher from "./component/ViewSwitcher";
 import KanbanBoard from "./component/KanbanBoard";
 import CalendarView from "./component/CalendarView";
 import BulkActionBar from "./component/BulkActionBar";
+import TrashView from "./component/TrashView";
 import CommandPaletteModal from "./component/CommandPaletteModal";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
@@ -23,7 +24,7 @@ import "./App.css";
 const FILTER_STORAGE_KEY = "todo_filter_pref_v1";
 const SORT_STORAGE_KEY = "todo_sort_pref_v1";
 const VIEW_STORAGE_KEY = "todo_view_pref_v1";
-const VALID_FILTERS = ["all", "active", "completed", "starred", "today", "overdue"];
+const VALID_FILTERS = ["all", "active", "completed", "starred", "today", "overdue", "trash"];
 const VALID_SORTS = ["default", "manual", "newest", "dueDate", "priority", "name"];
 const VALID_VIEWS = ["list", "kanban", "calendar"];
 
@@ -118,21 +119,25 @@ function AppContent() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  const nonTrashedItems = todoItems.filter((t) => !t.trashed);
+  const trashedItems = todoItems.filter((t) => t.trashed);
+
   const allTags = Array.from(
-    new Set(todoItems.flatMap((item) => (Array.isArray(item.tags) ? item.tags : [])))
+    new Set(nonTrashedItems.flatMap((item) => (Array.isArray(item.tags) ? item.tags : [])))
   ).filter(Boolean);
 
   const allCategories = Array.from(
-    new Set(todoItems.map((item) => item.category).filter(Boolean))
+    new Set(nonTrashedItems.map((item) => item.category).filter(Boolean))
   );
 
   const counts = {
-    all: todoItems.length,
-    active: todoItems.filter((t) => !t.completed).length,
-    completed: todoItems.filter((t) => t.completed).length,
-    starred: todoItems.filter((t) => t.isPinned).length,
-    today: todoItems.filter((t) => getDueDateStatus(t.dueDate, t.completed, t.dueTime)?.type === "today").length,
-    overdue: todoItems.filter((t) => getDueDateStatus(t.dueDate, t.completed, t.dueTime)?.type === "overdue").length,
+    all: nonTrashedItems.length,
+    active: nonTrashedItems.filter((t) => !t.completed).length,
+    completed: nonTrashedItems.filter((t) => t.completed).length,
+    starred: nonTrashedItems.filter((t) => t.isPinned).length,
+    today: nonTrashedItems.filter((t) => getDueDateStatus(t.dueDate, t.completed, t.dueTime)?.type === "today").length,
+    overdue: nonTrashedItems.filter((t) => getDueDateStatus(t.dueDate, t.completed, t.dueTime)?.type === "overdue").length,
+    trash: trashedItems.length,
   };
 
   useEffect(() => {
@@ -140,7 +145,7 @@ function AppContent() {
     document.title = pendingCount > 0 ? `(${pendingCount}) Tasks - Todo App` : "Todo App";
   }, [counts.active]);
 
-  const filteredItems = todoItems.filter((item) => {
+  const filteredItems = nonTrashedItems.filter((item) => {
     if (filter === "active" && item.completed) return false;
     if (filter === "completed" && !item.completed) return false;
     if (filter === "starred" && !item.isPinned) return false;
@@ -308,35 +313,41 @@ function AppContent() {
           }}
         />
       )}
-      {viewMode !== "calendar" && (
-        <Welcomemess
-          todoitems={sortedItems}
-          hasActiveFilters={hasActiveFilters}
-          onResetFilters={handleResetFilters}
-        />
-      )}
-      {viewMode === "calendar" ? (
-        <CalendarView todoitems={sortedItems} />
+      {filter === "trash" ? (
+        <TrashView trashedItems={trashedItems} />
       ) : (
-        sortedItems.length > 0 && (
-          viewMode === "kanban" ? (
-            <KanbanBoard todoitems={sortedItems} searchQuery={searchQuery} />
-          ) : (
-            <Todoitems
+        <>
+          {viewMode !== "calendar" && (
+            <Welcomemess
               todoitems={sortedItems}
-              sortBy={sortBy}
-              canReorder={!hasActiveFilters}
-              selectedTag={selectedTag}
-              onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
-              selectedCategory={selectedCategory}
-              onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
-              isSelectionMode={isSelectionMode}
-              selectedIds={validSelectedIds}
-              onToggleSelect={handleToggleSelectId}
-              searchQuery={searchQuery}
+              hasActiveFilters={hasActiveFilters}
+              onResetFilters={handleResetFilters}
             />
-          )
-        )
+          )}
+          {viewMode === "calendar" ? (
+            <CalendarView todoitems={sortedItems} />
+          ) : (
+            sortedItems.length > 0 && (
+              viewMode === "kanban" ? (
+                <KanbanBoard todoitems={sortedItems} searchQuery={searchQuery} />
+              ) : (
+                <Todoitems
+                  todoitems={sortedItems}
+                  sortBy={sortBy}
+                  canReorder={!hasActiveFilters}
+                  selectedTag={selectedTag}
+                  onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
+                  selectedCategory={selectedCategory}
+                  onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
+                  isSelectionMode={isSelectionMode}
+                  selectedIds={validSelectedIds}
+                  onToggleSelect={handleToggleSelectId}
+                  searchQuery={searchQuery}
+                />
+              )
+            )
+          )}
+        </>
       )}
       <CommandPaletteModal
         isOpen={isCommandPaletteOpen}
