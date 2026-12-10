@@ -168,6 +168,11 @@ body {
   line-height: 1.5;
 }
 
+.search-highlight {
+  background-color: #fef08a;
+  color: #0f172a;
+}
+
 .kanban-col-todo {
   border-top: 3px solid var(--text-muted) !important;
 }

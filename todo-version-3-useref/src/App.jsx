@@ -320,7 +320,7 @@ function AppContent() {
       ) : (
         sortedItems.length > 0 && (
           viewMode === "kanban" ? (
-            <KanbanBoard todoitems={sortedItems} />
+            <KanbanBoard todoitems={sortedItems} searchQuery={searchQuery} />
           ) : (
             <Todoitems
               todoitems={sortedItems}
@@ -333,6 +333,7 @@ function AppContent() {
               isSelectionMode={isSelectionMode}
               selectedIds={validSelectedIds}
               onToggleSelect={handleToggleSelectId}
+              searchQuery={searchQuery}
             />
           )
         )

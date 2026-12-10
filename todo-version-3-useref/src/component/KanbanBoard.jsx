@@ -12,6 +12,7 @@ import { TASK_STATUS } from "../models/todo";
 import { useTodo } from "../store/todo-context";
 import { getDueDateStatus } from "../utils/dateUtils";
 import { playCompleteSound } from "../utils/soundEffects";
+import HighlightText from "./HighlightText";
 
 const COLUMNS = [
   { key: TASK_STATUS.TODO, title: "To Do", accentClass: "kanban-col-todo" },
@@ -32,7 +33,7 @@ function getEffectiveStatus(item) {
   return TASK_STATUS.TODO;
 }
 
-function KanbanBoard({ todoitems = [] }) {
+function KanbanBoard({ todoitems = [], searchQuery = "" }) {
   const { setTaskStatus, deleteItem } = useTodo();
   const [draggedTask, setDraggedTask] = useState(null);
   const [dragOverCol, setDragOverCol] = useState(null);
@@ -142,7 +143,7 @@ function KanbanBoard({ todoitems = [] }) {
                               {item.isPinned && (
                                 <RiStarFill size={13} className="text-warning me-1" title="Pinned" />
                               )}
-                              {item.name}
+                              <HighlightText text={item.name} query={searchQuery} />
                             </span>
                           </span>
                           <span

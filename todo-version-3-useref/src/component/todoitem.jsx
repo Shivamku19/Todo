@@ -21,6 +21,7 @@ import {
 import { useTodo } from "../store/todo-context";
 import ConfirmModal from "./ConfirmModal";
 import PomodoroModal from "./PomodoroModal";
+import HighlightText from "./HighlightText";
 import { playCompleteSound, playPopSound } from "../utils/soundEffects";
 import { getDueDateStatus } from "../utils/dateUtils";
 import { PRIORITY_LEVELS, DEFAULT_CATEGORIES, RECURRENCE_OPTIONS } from "../models/todo";
@@ -49,6 +50,7 @@ function Todoitem({
   isSelectionMode = false,
   isSelected = false,
   onToggleSelect,
+  searchQuery = "",
 }) {
   const {
     addSubtask,
@@ -395,7 +397,7 @@ function Todoitem({
               )}
             </button>
             <span className={`text-truncate fw-medium ${isCompleted ? 'text-decoration-line-through text-muted' : ''}`} title={todoname}>
-              {todoname}
+              <HighlightText text={todoname} query={searchQuery} />
             </span>
           </div>
           <div className="d-flex align-items-center gap-1 mt-1 flex-wrap">

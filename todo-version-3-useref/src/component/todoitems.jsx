@@ -16,6 +16,7 @@ const Todoitems = ({
   isSelectionMode = false,
   selectedIds = [],
   onToggleSelect,
+  searchQuery = '',
 }) => {
   const context = useTodo();
   const [draggedId, setDraggedId] = useState(null);
@@ -85,6 +86,7 @@ const Todoitems = ({
             isSelectionMode={isSelectionMode}
             isSelected={selectedIds.includes(itemId)}
             onToggleSelect={() => onToggleSelect && onToggleSelect(itemId)}
+            searchQuery={searchQuery}
           />
         );
       })}
