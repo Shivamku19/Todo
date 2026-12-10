@@ -1,8 +1,10 @@
+import { useState } from "react";
 import {
   RiArrowLeftLine,
   RiArrowRightLine,
   RiCalendarLine,
   RiDeleteBin5Line,
+  RiDraggable,
   RiListCheck2,
   RiStarFill,
 } from "react-icons/ri";
@@ -32,13 +34,45 @@ function getEffectiveStatus(item) {
 
 function KanbanBoard({ todoitems = [] }) {
   const { setTaskStatus, deleteItem } = useTodo();
+  const [draggedTask, setDraggedTask] = useState(null);
+  const [dragOverCol, setDragOverCol] = useState(null);
 
   const handleMove = (item, targetStatus) => {
     const targetId = item.id || item.name;
+    if (getEffectiveStatus(item) === targetStatus) return;
     if (targetStatus === TASK_STATUS.DONE && !item.completed) {
       playCompleteSound();
     }
     setTaskStatus(targetId, targetStatus);
+  };
+
+  const handleDragStart = (e, item) => {
+    setDraggedTask(item);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", item.id || item.name);
+  };
+
+  const handleDragOverCol = (e, colKey) => {
+    if (!draggedTask) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragOverCol !== colKey) {
+      setDragOverCol(colKey);
+    }
+  };
+
+  const handleDropCol = (e, colKey) => {
+    e.preventDefault();
+    if (draggedTask) {
+      handleMove(draggedTask, colKey);
+    }
+    setDraggedTask(null);
+    setDragOverCol(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedTask(null);
+    setDragOverCol(null);
   };
 
   return (
@@ -48,7 +82,18 @@ function KanbanBoard({ todoitems = [] }) {
 
         return (
           <div key={col.key} className="col-12 col-md-4">
-            <div className={`kanban-column p-3 rounded-3 border h-100 ${col.accentClass}`}>
+            <div
+              className={`kanban-column p-3 rounded-3 border h-100 ${col.accentClass} ${
+                dragOverCol === col.key ? "kanban-column-drop-active" : ""
+              }`}
+              onDragOver={(e) => handleDragOverCol(e, col.key)}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) {
+                  setDragOverCol((prev) => (prev === col.key ? null : prev));
+                }
+              }}
+              onDrop={(e) => handleDropCol(e, col.key)}
+            >
               <div className="d-flex align-items-center justify-content-between mb-3">
                 <h6 className="fw-bold mb-0">{col.title}</h6>
                 <span className="badge bg-secondary rounded-pill">{columnTasks.length}</span>
@@ -69,23 +114,36 @@ function KanbanBoard({ todoitems = [] }) {
                     const prevCol = colIndex > 0 ? COLUMNS[colIndex - 1] : null;
                     const nextCol = colIndex < COLUMNS.length - 1 ? COLUMNS[colIndex + 1] : null;
 
+                    const isBeingDragged = draggedTask && (draggedTask.id || draggedTask.name) === itemId;
+
                     return (
                       <div
                         key={itemId}
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, item)}
+                        onDragEnd={handleDragEnd}
                         className={`kanban-card p-2 rounded-2 border shadow-sm ${
                           item.completed ? "opacity-75" : ""
-                        }`}
+                        } ${isBeingDragged ? "kanban-card-dragging" : ""}`}
                       >
                         <div className="d-flex align-items-start justify-content-between gap-2 mb-1">
                           <span
-                            className={`fw-medium small ${
+                            className={`fw-medium small d-flex align-items-start gap-1 ${
                               item.completed ? "text-decoration-line-through text-muted" : ""
                             }`}
                           >
-                            {item.isPinned && (
-                              <RiStarFill size={13} className="text-warning me-1" title="Pinned" />
-                            )}
-                            {item.name}
+                            <RiDraggable
+                              size={14}
+                              className="text-muted flex-shrink-0 mt-1"
+                              style={{ cursor: "grab" }}
+                              title="Drag to move column"
+                            />
+                            <span>
+                              {item.isPinned && (
+                                <RiStarFill size={13} className="text-warning me-1" title="Pinned" />
+                              )}
+                              {item.name}
+                            </span>
                           </span>
                           <span
                             className={`badge ${
