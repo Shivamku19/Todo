@@ -17,6 +17,7 @@ import {
   RiFileCopyLine,
   RiTimerLine,
   RiDraggable,
+  RiPlayCircleLine,
 } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
 import ConfirmModal from "./ConfirmModal";
@@ -24,7 +25,7 @@ import PomodoroModal from "./PomodoroModal";
 import HighlightText from "./HighlightText";
 import { playCompleteSound, playPopSound } from "../utils/soundEffects";
 import { getDueDateStatus } from "../utils/dateUtils";
-import { PRIORITY_LEVELS, DEFAULT_CATEGORIES, RECURRENCE_OPTIONS } from "../models/todo";
+import { PRIORITY_LEVELS, DEFAULT_CATEGORIES, RECURRENCE_OPTIONS, TASK_STATUS } from "../models/todo";
 
 function Todoitem({
   item,
@@ -59,12 +60,14 @@ function Todoitem({
     deleteSubtask,
     clearCompletedSubtasks,
     togglePinItem,
+    setTaskStatus,
     duplicateItem,
     moveItemUp,
     moveItemDown,
   } = useTodo();
   const targetIdentifier = item && item.id ? item.id : todoname;
   const isCompleted = Boolean(item && item.completed);
+  const isInProgress = !isCompleted && item?.status === TASK_STATUS.IN_PROGRESS;
 
   const [isEditing, setIsEditing] = useState(false);
   const [editedName, setEditedName] = useState(todoname);
@@ -401,6 +404,11 @@ function Todoitem({
             </span>
           </div>
           <div className="d-flex align-items-center gap-1 mt-1 flex-wrap">
+            {isInProgress && (
+              <span className="badge bg-primary-subtle text-primary border border-primary-subtle">
+                In Progress
+              </span>
+            )}
             {item?.priority && (
               <span className={`priority-badge priority-${item.priority.toLowerCase()}`}>
                 {item.priority}
@@ -470,6 +478,24 @@ function Todoitem({
           )}
         </div>
         <div className="col-12 col-md-auto text-end d-flex justify-content-end gap-1">
+          {!isCompleted && setTaskStatus && (
+            <button
+              type="button"
+              className={`btn btn-sm btns d-inline-flex align-items-center justify-content-center p-1 ${
+                isInProgress ? "btn-primary text-white" : "btn-outline-secondary"
+              }`}
+              onClick={() =>
+                setTaskStatus(
+                  targetIdentifier,
+                  isInProgress ? TASK_STATUS.TODO : TASK_STATUS.IN_PROGRESS
+                )
+              }
+              aria-label={isInProgress ? "Move back to To Do" : "Mark as In Progress"}
+              title={isInProgress ? "Move back to To Do" : "Mark as In Progress"}
+            >
+              <RiPlayCircleLine size={16} />
+            </button>
+          )}
           <button
             type="button"
             className={`btn btn-sm btns d-inline-flex align-items-center justify-content-center p-1 ${
