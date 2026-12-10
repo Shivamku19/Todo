@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd todo-version-3-useref && npm install",
+  "buildCommand": "cd todo-version-3-useref && npm run build",
+  "outputDirectory": "todo-version-3-useref/dist",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
