@@ -92,6 +92,32 @@ body {
   max-width: 1020px;
 }
 
+.kanban-column {
+  background-color: var(--bg-body);
+  min-height: 280px;
+}
+
+.kanban-card {
+  background-color: var(--bg-card);
+  transition: transform var(--transition-speed), box-shadow var(--transition-speed);
+}
+
+.kanban-card:hover {
+  transform: translateY(-1px);
+}
+
+.kanban-col-todo {
+  border-top: 3px solid var(--text-muted) !important;
+}
+
+.kanban-col-progress {
+  border-top: 3px solid var(--primary-color) !important;
+}
+
+.kanban-col-done {
+  border-top: 3px solid var(--success-color) !important;
+}
+
 .head {
   font-weight: 800;
   text-align: center;

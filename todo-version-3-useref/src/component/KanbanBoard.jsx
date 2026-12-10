@@ -1,0 +1,183 @@
+import {
+  RiArrowLeftLine,
+  RiArrowRightLine,
+  RiCalendarLine,
+  RiDeleteBin5Line,
+  RiListCheck2,
+  RiStarFill,
+} from "react-icons/ri";
+import { TASK_STATUS } from "../models/todo";
+import { useTodo } from "../store/todo-context";
+import { getDueDateStatus } from "../utils/dateUtils";
+import { playCompleteSound } from "../utils/soundEffects";
+
+const COLUMNS = [
+  { key: TASK_STATUS.TODO, title: "To Do", accentClass: "kanban-col-todo" },
+  { key: TASK_STATUS.IN_PROGRESS, title: "In Progress", accentClass: "kanban-col-progress" },
+  { key: TASK_STATUS.DONE, title: "Done", accentClass: "kanban-col-done" },
+];
+
+const PRIORITY_BADGE_MAP = {
+  urgent: "bg-danger",
+  high: "bg-warning text-dark",
+  medium: "bg-info text-dark",
+  low: "bg-secondary",
+};
+
+function getEffectiveStatus(item) {
+  if (item.completed) return TASK_STATUS.DONE;
+  if (item.status === TASK_STATUS.IN_PROGRESS) return TASK_STATUS.IN_PROGRESS;
+  return TASK_STATUS.TODO;
+}
+
+function KanbanBoard({ todoitems = [] }) {
+  const { setTaskStatus, deleteItem } = useTodo();
+
+  const handleMove = (item, targetStatus) => {
+    const targetId = item.id || item.name;
+    if (targetStatus === TASK_STATUS.DONE && !item.completed) {
+      playCompleteSound();
+    }
+    setTaskStatus(targetId, targetStatus);
+  };
+
+  return (
+    <div className="kanban-board row g-3 mt-1" role="region" aria-label="Kanban board">
+      {COLUMNS.map((col, colIndex) => {
+        const columnTasks = todoitems.filter((item) => getEffectiveStatus(item) === col.key);
+
+        return (
+          <div key={col.key} className="col-12 col-md-4">
+            <div className={`kanban-column p-3 rounded-3 border h-100 ${col.accentClass}`}>
+              <div className="d-flex align-items-center justify-content-between mb-3">
+                <h6 className="fw-bold mb-0">{col.title}</h6>
+                <span className="badge bg-secondary rounded-pill">{columnTasks.length}</span>
+              </div>
+
+              <div className="kanban-cards d-flex flex-column gap-2">
+                {columnTasks.length === 0 ? (
+                  <div className="kanban-empty-col text-muted small text-center py-4 rounded-2 border border-dashed">
+                    No tasks here
+                  </div>
+                ) : (
+                  columnTasks.map((item) => {
+                    const itemId = item.id || item.name;
+                    const dueStatus = getDueDateStatus(item.dueDate, item.completed, item.dueTime);
+                    const subtasks = Array.isArray(item.subtasks) ? item.subtasks : [];
+                    const completedSubtasks = subtasks.filter((s) => s.completed).length;
+                    const priorityKey = (item.priority || "medium").toLowerCase();
+                    const prevCol = colIndex > 0 ? COLUMNS[colIndex - 1] : null;
+                    const nextCol = colIndex < COLUMNS.length - 1 ? COLUMNS[colIndex + 1] : null;
+
+                    return (
+                      <div
+                        key={itemId}
+                        className={`kanban-card p-2 rounded-2 border shadow-sm ${
+                          item.completed ? "opacity-75" : ""
+                        }`}
+                      >
+                        <div className="d-flex align-items-start justify-content-between gap-2 mb-1">
+                          <span
+                            className={`fw-medium small ${
+                              item.completed ? "text-decoration-line-through text-muted" : ""
+                            }`}
+                          >
+                            {item.isPinned && (
+                              <RiStarFill size={13} className="text-warning me-1" title="Pinned" />
+                            )}
+                            {item.name}
+                          </span>
+                          <span
+                            className={`badge ${
+                              PRIORITY_BADGE_MAP[priorityKey] || "bg-secondary"
+                            } text-uppercase`}
+                            style={{ fontSize: "0.65rem" }}
+                          >
+                            {priorityKey}
+                          </span>
+                        </div>
+
+                        <div className="d-flex flex-wrap align-items-center gap-1 mb-2">
+                          {item.category && (
+                            <span
+                              className="badge bg-primary-subtle text-primary border border-primary-subtle"
+                              style={{ fontSize: "0.65rem" }}
+                            >
+                              {item.category}
+                            </span>
+                          )}
+                          {dueStatus && (
+                            <span
+                              className={`badge d-inline-flex align-items-center gap-1 ${
+                                dueStatus.type === "overdue"
+                                  ? "bg-danger-subtle text-danger"
+                                  : dueStatus.type === "today"
+                                    ? "bg-warning-subtle text-dark"
+                                    : "bg-body-secondary text-body"
+                              }`}
+                              style={{ fontSize: "0.65rem" }}
+                            >
+                              <RiCalendarLine size={11} />
+                              {dueStatus.text}
+                            </span>
+                          )}
+                          {subtasks.length > 0 && (
+                            <span
+                              className="badge bg-body-secondary text-body d-inline-flex align-items-center gap-1"
+                              style={{ fontSize: "0.65rem" }}
+                            >
+                              <RiListCheck2 size={11} />
+                              {completedSubtasks}/{subtasks.length}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="d-flex align-items-center justify-content-between pt-1 border-top">
+                          <div className="d-flex gap-1">
+                            {prevCol && (
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-secondary py-0 px-1"
+                                onClick={() => handleMove(item, prevCol.key)}
+                                title={`Move to ${prevCol.title}`}
+                                aria-label={`Move ${item.name} to ${prevCol.title}`}
+                              >
+                                <RiArrowLeftLine size={13} />
+                              </button>
+                            )}
+                            {nextCol && (
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-outline-primary py-0 px-1"
+                                onClick={() => handleMove(item, nextCol.key)}
+                                title={`Move to ${nextCol.title}`}
+                                aria-label={`Move ${item.name} to ${nextCol.title}`}
+                              >
+                                <RiArrowRightLine size={13} />
+                              </button>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-link text-danger p-0"
+                            onClick={() => deleteItem(itemId)}
+                            title="Delete task"
+                            aria-label={`Delete ${item.name}`}
+                          >
+                            <RiDeleteBin5Line size={14} />
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export default KanbanBoard;

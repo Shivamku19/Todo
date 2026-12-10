@@ -7,6 +7,7 @@ import TaskFilters from "./component/TaskFilters";
 import SearchBar from "./component/SearchBar";
 import TaskStats from "./component/TaskStats";
 import ViewSwitcher from "./component/ViewSwitcher";
+import KanbanBoard from "./component/KanbanBoard";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
@@ -227,15 +228,21 @@ function AppContent() {
         hasActiveFilters={hasActiveFilters}
         onResetFilters={handleResetFilters}
       />
-      <Todoitems
-        todoitems={sortedItems}
-        sortBy={sortBy}
-        canReorder={!hasActiveFilters}
-        selectedTag={selectedTag}
-        onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
-        selectedCategory={selectedCategory}
-        onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
-      />
+      {sortedItems.length > 0 && (
+        viewMode === "kanban" ? (
+          <KanbanBoard todoitems={sortedItems} />
+        ) : (
+          <Todoitems
+            todoitems={sortedItems}
+            sortBy={sortBy}
+            canReorder={!hasActiveFilters}
+            selectedTag={selectedTag}
+            onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
+            selectedCategory={selectedCategory}
+            onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
+          />
+        )
+      )}
       <KeyboardShortcutsModal
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
