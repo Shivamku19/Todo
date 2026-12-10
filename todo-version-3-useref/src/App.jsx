@@ -6,6 +6,7 @@ import Welcomemess from "./component/welcomemess";
 import TaskFilters from "./component/TaskFilters";
 import SearchBar from "./component/SearchBar";
 import TaskStats from "./component/TaskStats";
+import ViewSwitcher from "./component/ViewSwitcher";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
@@ -16,8 +17,10 @@ import "./App.css";
 
 const FILTER_STORAGE_KEY = "todo_filter_pref_v1";
 const SORT_STORAGE_KEY = "todo_sort_pref_v1";
+const VIEW_STORAGE_KEY = "todo_view_pref_v1";
 const VALID_FILTERS = ["all", "active", "completed", "starred", "today", "overdue"];
 const VALID_SORTS = ["default", "manual", "newest", "dueDate", "priority", "name"];
+const VALID_VIEWS = ["list", "kanban", "calendar"];
 
 function getStoredPref(key, validValues, fallback) {
   try {
@@ -33,6 +36,7 @@ function AppContent() {
   const [filter, setFilter] = useState(() => getStoredPref(FILTER_STORAGE_KEY, VALID_FILTERS, "all"));
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState(() => getStoredPref(SORT_STORAGE_KEY, VALID_SORTS, "default"));
+  const [viewMode, setViewMode] = useState(() => getStoredPref(VIEW_STORAGE_KEY, VALID_VIEWS, "list"));
   const [selectedTag, setSelectedTag] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedPriority, setSelectedPriority] = useState("all");
@@ -53,6 +57,14 @@ function AppContent() {
       // ignore storage errors
     }
   }, [sortBy]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VIEW_STORAGE_KEY, viewMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [viewMode]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -179,11 +191,16 @@ function AppContent() {
   };
 
   return (
-    <div className="todo-container container py-4">
+    <div className={`todo-container container py-4 ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
       <Header onOpenShortcuts={() => setIsShortcutsOpen(true)} />
       <Item1 />
       <TaskStats total={counts.all} completed={counts.completed} />
-      <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap my-2">
+        <div className="flex-grow-1" style={{ minWidth: "240px" }}>
+          <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+        </div>
+        <ViewSwitcher viewMode={viewMode} onViewChange={setViewMode} />
+      </div>
       <TaskFilters
         currentFilter={filter}
         onFilterChange={setFilter}

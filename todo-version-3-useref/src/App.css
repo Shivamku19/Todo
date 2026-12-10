@@ -85,6 +85,11 @@ body {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   border: 1px solid var(--border-color);
+  transition: max-width var(--transition-speed);
+}
+
+.todo-container.todo-container-wide {
+  max-width: 1020px;
 }
 
 .head {
