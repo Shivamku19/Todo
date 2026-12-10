@@ -15,6 +15,7 @@ import CommandPaletteModal from "./component/CommandPaletteModal";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
+import { TASK_STATUS } from "./models/todo";
 import { getDueDateStatus } from "./utils/dateUtils";
 import { ToastProvider } from "./context/ToastContext";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -253,11 +254,22 @@ function AppContent() {
     { id: "shortcuts", label: "Show Keyboard Shortcuts", category: "Help", action: () => setIsShortcutsOpen(true) },
   ];
 
+  const inProgressTasks = nonTrashedItems.filter(
+    (t) => !t.completed && t.status === TASK_STATUS.IN_PROGRESS
+  );
+  const focusTask =
+    inProgressTasks[0] ||
+    nonTrashedItems.find((t) => !t.completed && t.isPinned) ||
+    nonTrashedItems.find((t) => !t.completed) ||
+    null;
+
   return (
     <div className={`todo-container container py-4 ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
       <Header
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        focusTask={focusTask}
+        inProgressCount={inProgressTasks.length}
       />
       <Item1 />
       <TaskStats total={counts.all} completed={counts.completed} />

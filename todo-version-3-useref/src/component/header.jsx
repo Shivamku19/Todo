@@ -7,13 +7,21 @@ import {
   RiVolumeUpLine,
   RiVolumeMuteLine,
   RiCommandLine,
+  RiTimerLine,
 } from "react-icons/ri";
 import { useTheme } from "../context/theme-context";
 import { isSoundEnabled, setSoundEnabled } from "../utils/soundEffects";
+import PomodoroModal from "./PomodoroModal";
 
-function Header({ onOpenShortcuts, onOpenCommandPalette }) {
+function Header({
+  onOpenShortcuts,
+  onOpenCommandPalette,
+  focusTask = null,
+  inProgressCount = 0,
+}) {
   const { theme, toggleTheme } = useTheme();
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
+  const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
 
   const handleToggleSound = () => {
     const nextState = !soundOn;
@@ -22,12 +30,30 @@ function Header({ onOpenShortcuts, onOpenCommandPalette }) {
   };
 
   return (
-    <header className="d-flex align-items-center justify-content-between mb-4">
-      <div className="flex-grow-1 text-center">
-        <h1 className="head mb-0">TODO APP</h1>
-      </div>
-      <div className="d-flex align-items-center gap-2">
-        {onOpenCommandPalette && (
+    <>
+      <header className="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+        <div className="text-start">
+          <h1 className="head mb-0 text-start">TODO APP</h1>
+          {inProgressCount > 0 && (
+            <span className="badge bg-primary-subtle text-primary border border-primary-subtle">
+              {inProgressCount} in progress
+            </span>
+          )}
+        </div>
+        <div className="d-flex align-items-center gap-2">
+          {focusTask && (
+            <button
+              type="button"
+              className="btn btn-outline-primary d-flex align-items-center gap-1 px-2 py-1 rounded-pill small"
+              onClick={() => setIsFocusModalOpen(true)}
+              title={`Start Pomodoro focus on "${focusTask.name}"`}
+              aria-label="Start Pomodoro focus timer"
+            >
+              <RiTimerLine size={16} />
+              <span className="d-none d-sm-inline small">Focus</span>
+            </button>
+          )}
+          {onOpenCommandPalette && (
           <button
             type="button"
             className="btn btn-outline-secondary d-flex align-items-center gap-1 px-2 py-1 rounded-pill small"
@@ -70,6 +96,12 @@ function Header({ onOpenShortcuts, onOpenCommandPalette }) {
         </button>
       </div>
     </header>
+      <PomodoroModal
+        isOpen={isFocusModalOpen && Boolean(focusTask)}
+        onClose={() => setIsFocusModalOpen(false)}
+        task={focusTask}
+      />
+    </>
   );
 }
 
