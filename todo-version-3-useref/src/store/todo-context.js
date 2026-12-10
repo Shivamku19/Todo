@@ -9,6 +9,7 @@ export const TodoItemsContext = createContext({
   moveItemDown: () => {},
   reorderItems: () => {},
   toggleItem: () => {},
+  setTaskStatus: () => {},
   togglePinItem: () => {},
   duplicateItem: () => {},
   incrementPomodoro: () => {},

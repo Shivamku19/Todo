@@ -1,6 +1,57 @@
 import { TODO_ACTIONS } from './todo-action-types.js';
-import { createTodoItem, RECURRENCE_OPTIONS } from '../models/todo.js';
+import { createTodoItem, RECURRENCE_OPTIONS, TASK_STATUS } from '../models/todo.js';
 import { getNextRecurrenceDate } from '../utils/dateUtils.js';
+
+function applyCompletionTransition(item, nextCompleted, nextStatus) {
+  const isRecurring =
+    item.recurrence &&
+    item.recurrence !== RECURRENCE_OPTIONS.NONE &&
+    Object.values(RECURRENCE_OPTIONS).includes(item.recurrence);
+
+  if (nextCompleted && isRecurring && !item.recurrenceSpawned) {
+    const nextDueDate = getNextRecurrenceDate(item.dueDate, item.recurrence);
+    const nextSubtasks = Array.isArray(item.subtasks)
+      ? item.subtasks.map((s) => ({
+          ...s,
+          id: 'sub_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+          completed: false,
+        }))
+      : [];
+    const nextOccurrence = createTodoItem({
+      name: item.name,
+      description: item.description || '',
+      dueDate: nextDueDate,
+      dueTime: item.dueTime || '',
+      priority: item.priority,
+      category: item.category,
+      tags: item.tags || [],
+      subtasks: nextSubtasks,
+      isPinned: item.isPinned,
+      pomodoros: 0,
+      recurrence: item.recurrence,
+      status: TASK_STATUS.TODO,
+    });
+    return [
+      nextOccurrence,
+      {
+        ...item,
+        completed: true,
+        status: TASK_STATUS.DONE,
+        recurrenceSpawned: true,
+        updatedAt: new Date().toISOString(),
+      },
+    ];
+  }
+
+  return [
+    {
+      ...item,
+      completed: nextCompleted,
+      status: nextStatus,
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+}
 
 /**
  * Pure Reducer for Todo Items
@@ -78,47 +129,25 @@ export function todoReducer(state, action) {
           continue;
         }
         const nextCompleted = !item.completed;
-        const isRecurring =
-          item.recurrence &&
-          item.recurrence !== RECURRENCE_OPTIONS.NONE &&
-          Object.values(RECURRENCE_OPTIONS).includes(item.recurrence);
+        const nextStatus = nextCompleted ? TASK_STATUS.DONE : TASK_STATUS.TODO;
+        newState.push(...applyCompletionTransition(item, nextCompleted, nextStatus));
+      }
+      return newState;
+    }
 
-        if (nextCompleted && isRecurring && !item.recurrenceSpawned) {
-          const nextDueDate = getNextRecurrenceDate(item.dueDate, item.recurrence);
-          const nextSubtasks = Array.isArray(item.subtasks)
-            ? item.subtasks.map((s) => ({
-                ...s,
-                id: 'sub_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
-                completed: false,
-              }))
-            : [];
-          const nextOccurrence = createTodoItem({
-            name: item.name,
-            description: item.description || '',
-            dueDate: nextDueDate,
-            dueTime: item.dueTime || '',
-            priority: item.priority,
-            category: item.category,
-            tags: item.tags || [],
-            subtasks: nextSubtasks,
-            isPinned: item.isPinned,
-            pomodoros: 0,
-            recurrence: item.recurrence,
-          });
-          newState.push(nextOccurrence);
-          newState.push({
-            ...item,
-            completed: true,
-            recurrenceSpawned: true,
-            updatedAt: new Date().toISOString(),
-          });
-        } else {
-          newState.push({
-            ...item,
-            completed: nextCompleted,
-            updatedAt: new Date().toISOString(),
-          });
+    case TODO_ACTIONS.SET_TASK_STATUS: {
+      const { id, name, status } = action.payload || {};
+      if (!Object.values(TASK_STATUS).includes(status)) return state;
+      const targetId = id || name;
+      const newState = [];
+      for (const item of state) {
+        const matches = item.id ? item.id === targetId : item.name === targetId;
+        if (!matches) {
+          newState.push(item);
+          continue;
         }
+        const nextCompleted = status === TASK_STATUS.DONE;
+        newState.push(...applyCompletionTransition(item, nextCompleted, status));
       }
       return newState;
     }
@@ -164,6 +193,7 @@ export function todoReducer(state, action) {
         id: clonedId,
         name: `${original.name} (Copy)`,
         completed: false,
+        status: TASK_STATUS.TODO,
         pomodoros: 0,
         recurrenceSpawned: false,
         subtasks: Array.isArray(original.subtasks)
@@ -203,9 +233,11 @@ export function todoReducer(state, action) {
 
     case TODO_ACTIONS.MARK_ALL_COMPLETED: {
       const allCompleted = state.length > 0 && state.every((item) => item.completed);
+      const nextCompleted = !allCompleted;
       return state.map((item) => ({
         ...item,
-        completed: !allCompleted,
+        completed: nextCompleted,
+        status: nextCompleted ? TASK_STATUS.DONE : TASK_STATUS.TODO,
         updatedAt: new Date().toISOString(),
       }));
     }

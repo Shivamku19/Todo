@@ -19,6 +19,12 @@ export const RECURRENCE_OPTIONS = {
   MONTHLY: 'monthly',
 };
 
+export const TASK_STATUS = {
+  TODO: 'todo',
+  IN_PROGRESS: 'in_progress',
+  DONE: 'done',
+};
+
 /**
  * Creates a normalized Todo item object.
  * @param {Object} params
@@ -45,6 +51,7 @@ export function createTodoItem({
   pomodoros = 0,
   recurrence = RECURRENCE_OPTIONS.NONE,
   completed = false,
+  status = '',
   recurrenceSpawned = false,
   createdAt = '',
   updatedAt = '',
@@ -68,6 +75,13 @@ export function createTodoItem({
         }))
     : [];
 
+  const normalizedStatus = Object.values(TASK_STATUS).includes(status)
+    ? status
+    : completed
+      ? TASK_STATUS.DONE
+      : TASK_STATUS.TODO;
+  const isCompleted = Boolean(completed) || normalizedStatus === TASK_STATUS.DONE;
+
   return {
     id,
     name: name.trim(),
@@ -81,7 +95,8 @@ export function createTodoItem({
     isPinned: Boolean(isPinned),
     pomodoros: Math.max(0, Number(pomodoros) || 0),
     recurrence: Object.values(RECURRENCE_OPTIONS).includes(recurrence) ? recurrence : RECURRENCE_OPTIONS.NONE,
-    completed: Boolean(completed),
+    completed: isCompleted,
+    status: isCompleted ? TASK_STATUS.DONE : normalizedStatus,
     recurrenceSpawned: Boolean(recurrenceSpawned),
     createdAt: typeof createdAt === 'string' && createdAt ? createdAt : timestamp,
     updatedAt: typeof updatedAt === 'string' && updatedAt ? updatedAt : timestamp,

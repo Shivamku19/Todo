@@ -1,7 +1,7 @@
 import { useReducer, useEffect } from 'react';
 import { todoReducer } from './todo-reducer';
 import { TODO_ACTIONS } from './todo-action-types';
-import { createTodoItem, PRIORITY_LEVELS, RECURRENCE_OPTIONS } from '../models/todo';
+import { createTodoItem, PRIORITY_LEVELS, RECURRENCE_OPTIONS, TASK_STATUS } from '../models/todo';
 import { useToast } from '../context/toast-context';
 import { TodoItemsContext } from './todo-context';
 import { getLocalDateString, getNextRecurrenceDate } from '../utils/dateUtils';
@@ -111,6 +111,29 @@ export const TodoItemsContextProvider = ({ children }) => {
 
     if (
       showToast &&
+      targetItem &&
+      !targetItem.completed &&
+      targetItem.recurrence &&
+      targetItem.recurrence !== RECURRENCE_OPTIONS.NONE &&
+      !targetItem.recurrenceSpawned
+    ) {
+      const nextDate = getNextRecurrenceDate(targetItem.dueDate, targetItem.recurrence);
+      showToast(`Completed "${targetItem.name}" — next occurrence set for ${nextDate}`, 'info', 4000);
+    }
+  };
+
+  const setTaskStatus = (idOrName, status) => {
+    const targetId = typeof idOrName === 'string' ? idOrName : idOrName?.id || idOrName?.name;
+    const targetItem = todoItems.find((it) => (it.id ? it.id === targetId : it.name === targetId));
+
+    dispatch({
+      type: TODO_ACTIONS.SET_TASK_STATUS,
+      payload: typeof idOrName === 'string' ? { id: idOrName, name: idOrName, status } : { ...idOrName, status },
+    });
+
+    if (
+      showToast &&
+      status === TASK_STATUS.DONE &&
       targetItem &&
       !targetItem.completed &&
       targetItem.recurrence &&
@@ -291,6 +314,7 @@ export const TodoItemsContextProvider = ({ children }) => {
         moveItemDown,
         reorderItems,
         toggleItem,
+        setTaskStatus,
         togglePinItem,
         duplicateItem,
         incrementPomodoro,
