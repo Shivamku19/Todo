@@ -7,6 +7,10 @@ A responsive, feature-rich Todo and task productivity application built with **R
 ## 🚀 Features
 
 ### Core Productivity & Task Management
+- **🗂️ Multiple Perspectives (List, Kanban Board & Calendar):** Switch seamlessly between a classic List view, a drag-and-drop **Kanban Board** (`To Do`, `In Progress`, `Done`), and a **Monthly Calendar** view with day inspection and quick task creation.
+- **⌘ Quick Command Palette (`Ctrl+K` / `Cmd+K`):** Jump between views, toggle filters, switch theme, or start new tasks right from your keyboard.
+- **☑️ Multi-Select & Batch Actions:** Select multiple tasks at once to mark them done, update priority, or delete in bulk.
+- **🗑️ Soft-Delete Trash & Restore:** Deleted tasks move to a dedicated **Trash** tab where you can restore individual items or permanently empty the trash.
 - **⚡ Fast Task Creation (`useRef`):** Uncontrolled form inputs leveraging React's `useRef` to eliminate unnecessary re-renders while typing.
 - **⏰ Optional Due Date & Time:** Schedule tasks with local-timezone-safe due dates and optional due times (`12-hour` display with time-aware Overdue detection).
 - **🔁 Recurring Tasks:** Set tasks to repeat **Daily**, **Weekly**, or **Monthly** (with automatic next-occurrence scheduling and month-end date clamping upon completion).
@@ -26,7 +30,7 @@ A responsive, feature-rich Todo and task productivity application built with **R
 - **🏷️ Custom Tags & Clickable Filtering:** Tag tasks (`#work`, `#bug`, `#react`), edit tags inline, and click any tag or category badge directly on a card to filter.
 - **📁 Category Filtering & Color Badges:** Assign and filter tasks by category (`Work`, `Personal`, `Shopping`, `Fitness`, `General`) with distinct color themes.
 - **📅 Quick Due-Date & Status Filters:** Filter by **All**, **Active**, **Completed**, **Starred**, **Today**, or **Overdue** with live badge counts and an active filter summary bar with one-click **Reset all filters**.
-- **🔍 Instant Search & Persistent View State:** Real-time search across task titles, notes, tags, and categories; selected status filter and sort order persist across reloads.
+- **🔍 Instant Search & Keyword Highlighting:** Real-time search across task titles, notes, tags, and categories with matched keyword highlighting; selected filter, sort order, and view mode persist across reloads.
 - **🔄 Multi-criteria Sorting:** Sort tasks by Default, Custom Order, Due Date & Time, Priority (Urgent, High, Medium, Low), or alphabetical Name.
 - **📝 Task Descriptions & Notes:** Add detailed notes or descriptions to tasks with inline editing.
 - **💾 Backup, Restore & CSV Export:** Export tasks to formatted **JSON** or **CSV** spreadsheets, and restore or merge JSON backups directly into browser storage.
@@ -57,19 +61,26 @@ todo-version-3-useref/
 ├── src/
 │   ├── assets/
 │   ├── component/
+│   │   ├── BulkActionBar.jsx           # Batch action toolbar for multi-selected tasks
+│   │   ├── CalendarView.jsx            # Monthly calendar grid with day inspection & quick add
+│   │   ├── CommandPaletteModal.jsx     # Ctrl+K quick command palette
 │   │   ├── ConfirmModal.jsx            # Reusable confirmation modal for deletions & clears
 │   │   ├── DataBackupModal.jsx         # JSON backup/restore & CSV export manager
 │   │   ├── ErrorBoundary.jsx           # React error boundary for runtime errors
-│   │   ├── header.jsx                  # Header with title, sound toggle & theme toggle
+│   │   ├── header.jsx                  # Header with title, quick focus, command palette & theme toggle
+│   │   ├── HighlightText.jsx           # Search keyword highlighter
 │   │   ├── item1.jsx                   # Task input form (useRef, date/time, priority, recurrence, tags)
+│   │   ├── KanbanBoard.jsx             # Drag-and-drop Kanban workflow board
 │   │   ├── KeyboardShortcutsModal.jsx  # Keyboard shortcuts cheatsheet guide
 │   │   ├── PomodoroModal.jsx           # Integrated Pomodoro focus timer with session tracking
 │   │   ├── ProductivityStatsModal.jsx  # Productivity insights and analytics dashboard
 │   │   ├── SearchBar.jsx               # Instant search input
-│   │   ├── TaskFilters.jsx             # Status/due-date pills, category/tag filters, sorting & reset bar
+│   │   ├── TaskFilters.jsx             # Status/due-date/trash pills, category/tag filters, sorting & reset bar
 │   │   ├── TaskStats.jsx               # Completion percentage & task metrics
 │   │   ├── todoitem.jsx                # Todo card with subtasks, star, drag/reorder, inline edit & pomodoro
 │   │   ├── todoitems.jsx               # Todo list container with drag-and-drop coordination
+│   │   ├── TrashView.jsx               # Soft-delete trash view with restore & empty trash
+│   │   ├── ViewSwitcher.jsx            # List / Board / Calendar view switcher
 │   │   ├── welcomemess.jsx             # Contextual empty & celebratory states
 │   │   └── welcomemess.module.css      # Styling & animations for celebrations
 │   ├── context/
@@ -107,6 +118,7 @@ todo-version-3-useref/
 
 | Shortcut | Action |
 | :--- | :--- |
+| <kbd>Ctrl+K</kbd> | Open quick Command Palette |
 | <kbd>N</kbd> | Focus task title input |
 | <kbd>/</kbd> | Focus search bar |
 | <kbd>?</kbd> | Toggle keyboard shortcuts modal |

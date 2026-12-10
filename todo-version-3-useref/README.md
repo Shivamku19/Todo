@@ -6,6 +6,10 @@ A responsive, feature-rich Todo and task productivity application built with **R
 
 ## 🚀 Features
 
+- **🗂️ Multiple Perspectives (List, Kanban Board & Calendar):** Switch seamlessly between List view, drag-and-drop Kanban Board (`To Do`, `In Progress`, `Done`), and a Monthly Calendar view with day inspection and quick task creation.
+- **⌘ Quick Command Palette (`Ctrl+K` / `Cmd+K`):** Jump between views, toggle filters, switch themes, or trigger actions from the keyboard.
+- **☑️ Multi-Select & Batch Actions:** Select multiple tasks at once to mark them done, update priority, or delete in bulk.
+- **🗑️ Soft-Delete Trash & Restore:** Deleted tasks move to a dedicated Trash tab where items can be restored or permanently removed.
 - **⚡ Fast Task Creation (`useRef`):** Uncontrolled form inputs leveraging React's `useRef` to eliminate unnecessary re-renders while typing.
 - **⭐ Star & Pin to Top:** Star critical tasks to pin them to the top of your list with visual gold accent highlighting.
 - **🍅 Integrated Pomodoro Focus Timer:** Built-in Pomodoro timer (25m Focus, 5m Short Break, 15m Long Break) tracking completed focus sessions on each task.
@@ -46,6 +50,7 @@ A responsive, feature-rich Todo and task productivity application built with **R
 
 | Shortcut | Action |
 | :--- | :--- |
+| <kbd>Ctrl+K</kbd> | Open quick Command Palette |
 | <kbd>N</kbd> | Focus task title input |
 | <kbd>/</kbd> | Focus search bar |
 | <kbd>?</kbd> | Toggle keyboard shortcuts modal |
