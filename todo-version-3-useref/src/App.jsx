@@ -8,6 +8,7 @@ import SearchBar from "./component/SearchBar";
 import TaskStats from "./component/TaskStats";
 import ViewSwitcher from "./component/ViewSwitcher";
 import KanbanBoard from "./component/KanbanBoard";
+import CalendarView from "./component/CalendarView";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
@@ -223,24 +224,30 @@ function AppContent() {
         selectedPriority={selectedPriority}
         onSelectPriority={setSelectedPriority}
       />
-      <Welcomemess
-        todoitems={sortedItems}
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={handleResetFilters}
-      />
-      {sortedItems.length > 0 && (
-        viewMode === "kanban" ? (
-          <KanbanBoard todoitems={sortedItems} />
-        ) : (
-          <Todoitems
-            todoitems={sortedItems}
-            sortBy={sortBy}
-            canReorder={!hasActiveFilters}
-            selectedTag={selectedTag}
-            onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
-            selectedCategory={selectedCategory}
-            onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
-          />
+      {viewMode !== "calendar" && (
+        <Welcomemess
+          todoitems={sortedItems}
+          hasActiveFilters={hasActiveFilters}
+          onResetFilters={handleResetFilters}
+        />
+      )}
+      {viewMode === "calendar" ? (
+        <CalendarView todoitems={sortedItems} />
+      ) : (
+        sortedItems.length > 0 && (
+          viewMode === "kanban" ? (
+            <KanbanBoard todoitems={sortedItems} />
+          ) : (
+            <Todoitems
+              todoitems={sortedItems}
+              sortBy={sortBy}
+              canReorder={!hasActiveFilters}
+              selectedTag={selectedTag}
+              onSelectTag={(tag) => setSelectedTag((prev) => (prev === tag ? null : tag))}
+              selectedCategory={selectedCategory}
+              onSelectCategory={(cat) => setSelectedCategory((prev) => (prev === cat ? null : cat))}
+            />
+          )
         )
       )}
       <KeyboardShortcutsModal
