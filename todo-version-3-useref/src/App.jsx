@@ -10,12 +10,14 @@ import ViewSwitcher from "./component/ViewSwitcher";
 import KanbanBoard from "./component/KanbanBoard";
 import CalendarView from "./component/CalendarView";
 import BulkActionBar from "./component/BulkActionBar";
+import CommandPaletteModal from "./component/CommandPaletteModal";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
 import { getDueDateStatus } from "./utils/dateUtils";
 import { ToastProvider } from "./context/ToastContext";
 import { ThemeProvider } from "./context/ThemeContext";
+import { useTheme } from "./context/theme-context";
 import "./App.css";
 
 const FILTER_STORAGE_KEY = "todo_filter_pref_v1";
@@ -44,6 +46,7 @@ function AppContent() {
     bulkDelete,
     bulkUpdatePriority,
   } = useTodo();
+  const { toggleTheme } = useTheme();
   const [filter, setFilter] = useState(() => getStoredPref(FILTER_STORAGE_KEY, VALID_FILTERS, "all"));
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState(() => getStoredPref(SORT_STORAGE_KEY, VALID_SORTS, "default"));
@@ -53,6 +56,7 @@ function AppContent() {
   const [selectedPriority, setSelectedPriority] = useState("all");
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
 
   useEffect(() => {
@@ -81,6 +85,12 @@ function AppContent() {
 
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+        return;
+      }
+
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
       const isInput = activeTag === "input" || activeTag === "textarea" || activeTag === "select";
 
@@ -97,6 +107,7 @@ function AppContent() {
         taskInput?.focus();
       } else if (e.key === "Escape") {
         setIsShortcutsOpen(false);
+        setIsCommandPaletteOpen(false);
         if (isInput && document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
@@ -220,9 +231,29 @@ function AppContent() {
     });
   };
 
+  const commands = [
+    { id: "new-task", label: "Create New Task", category: "Task", action: () => document.querySelector("input.todo")?.focus() },
+    { id: "search", label: "Focus Search Bar", category: "Search", action: () => document.querySelector('input[placeholder*="Search"]')?.focus() },
+    { id: "view-list", label: "Switch to List View", category: "View", action: () => setViewMode("list") },
+    { id: "view-kanban", label: "Switch to Kanban Board View", category: "View", action: () => setViewMode("kanban") },
+    { id: "view-calendar", label: "Switch to Calendar View", category: "View", action: () => setViewMode("calendar") },
+    { id: "filter-all", label: "Show All Tasks", category: "Filter", action: () => setFilter("all") },
+    { id: "filter-active", label: "Show Active Tasks", category: "Filter", action: () => setFilter("active") },
+    { id: "filter-today", label: "Show Tasks Due Today", category: "Filter", action: () => setFilter("today") },
+    { id: "filter-overdue", label: "Show Overdue Tasks", category: "Filter", action: () => setFilter("overdue") },
+    { id: "filter-starred", label: "Show Starred Tasks", category: "Filter", action: () => setFilter("starred") },
+    { id: "reset-filters", label: "Reset All Filters", category: "Filter", action: handleResetFilters },
+    { id: "toggle-select", label: "Toggle Multi-Select Mode", category: "Bulk", action: () => { setViewMode("list"); handleToggleSelectionMode(); } },
+    { id: "toggle-theme", label: "Toggle Light / Dark Theme", category: "Appearance", action: toggleTheme },
+    { id: "shortcuts", label: "Show Keyboard Shortcuts", category: "Help", action: () => setIsShortcutsOpen(true) },
+  ];
+
   return (
     <div className={`todo-container container py-4 ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
-      <Header onOpenShortcuts={() => setIsShortcutsOpen(true)} />
+      <Header
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+      />
       <Item1 />
       <TaskStats total={counts.all} completed={counts.completed} />
       <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap my-2">
@@ -306,6 +337,11 @@ function AppContent() {
           )
         )
       )}
+      <CommandPaletteModal
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        commands={commands}
+      />
       <KeyboardShortcutsModal
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}

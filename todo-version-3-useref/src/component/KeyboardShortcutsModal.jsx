@@ -4,6 +4,7 @@ function KeyboardShortcutsModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   const shortcuts = [
+    { key: "Ctrl+K", description: "Open quick Command Palette" },
     { key: "N", description: "Focus new task input field" },
     { key: "/", description: "Focus search bar" },
     { key: "?", description: "Open keyboard shortcuts guide" },

@@ -6,11 +6,12 @@ import {
   RiKeyboardLine,
   RiVolumeUpLine,
   RiVolumeMuteLine,
+  RiCommandLine,
 } from "react-icons/ri";
 import { useTheme } from "../context/theme-context";
 import { isSoundEnabled, setSoundEnabled } from "../utils/soundEffects";
 
-function Header({ onOpenShortcuts }) {
+function Header({ onOpenShortcuts, onOpenCommandPalette }) {
   const { theme, toggleTheme } = useTheme();
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
 
@@ -26,6 +27,18 @@ function Header({ onOpenShortcuts }) {
         <h1 className="head mb-0">TODO APP</h1>
       </div>
       <div className="d-flex align-items-center gap-2">
+        {onOpenCommandPalette && (
+          <button
+            type="button"
+            className="btn btn-outline-secondary d-flex align-items-center gap-1 px-2 py-1 rounded-pill small"
+            onClick={onOpenCommandPalette}
+            title="Command Palette (Ctrl+K)"
+            aria-label="Open command palette"
+          >
+            <RiCommandLine size={16} />
+            <span className="d-none d-sm-inline small">Ctrl+K</span>
+          </button>
+        )}
         <button
           type="button"
           className="btn btn-outline-secondary d-flex align-items-center justify-content-center p-2 rounded-circle"
