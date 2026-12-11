@@ -4,16 +4,16 @@ function TaskStats({ total, completed }) {
   const percentage = Math.round((completed / total) * 100);
 
   return (
-    <div className="task-stats-strip my-2 px-1">
-      <div className="d-flex justify-content-between align-items-center mb-1 small text-muted">
-        <span>
-          <strong className="text-body">{completed}</strong> of {total} completed
+    <div className="task-stats-strip my-2">
+      <div className="d-flex justify-content-between align-items-center mb-1" style={{ fontSize: "0.78rem" }}>
+        <span className="text-muted">
+          {completed} of {total} done
         </span>
-        <span className="fw-semibold text-primary">{percentage}%</span>
+        <span className="text-muted fw-medium">{percentage}%</span>
       </div>
       <div
         className="progress"
-        style={{ height: "5px" }}
+        style={{ height: "3px" }}
         role="progressbar"
         aria-valuenow={percentage}
         aria-valuemin="0"

@@ -10,6 +10,7 @@ import {
   RiCheckDoubleLine,
   RiDeleteBin6Line,
   RiDeleteBin2Line,
+  RiKeyboardLine,
 } from "react-icons/ri";
 import DataBackupModal from "./DataBackupModal";
 import ConfirmModal from "./ConfirmModal";
@@ -39,6 +40,7 @@ function TaskFilters({
   onSelectPriority = () => {},
   isSelectionMode = false,
   onToggleSelectionMode,
+  onOpenShortcuts,
 }) {
   const { todoItems } = useTodo();
   const [isBackupOpen, setIsBackupOpen] = useState(false);
@@ -63,11 +65,17 @@ function TaskFilters({
   const filters = [
     { key: "all", label: "All", count: counts.all },
     { key: "active", label: "Active", count: counts.active },
-    { key: "completed", label: "Done", count: counts.completed },
     { key: "today", label: "Today", count: counts.today || 0 },
-    { key: "overdue", label: "Overdue", count: counts.overdue || 0, highlightDanger: true },
-    { key: "starred", label: "Starred", count: counts.starred || 0 },
-    { key: "trash", label: "Trash", count: counts.trash || 0 },
+    { key: "completed", label: "Done", count: counts.completed },
+    ...((counts.overdue > 0 || currentFilter === "overdue")
+      ? [{ key: "overdue", label: "Overdue", count: counts.overdue || 0, highlightDanger: true }]
+      : []),
+    ...((counts.starred > 0 || currentFilter === "starred")
+      ? [{ key: "starred", label: "Starred", count: counts.starred || 0 }]
+      : []),
+    ...((counts.trash > 0 || currentFilter === "trash")
+      ? [{ key: "trash", label: "Trash", count: counts.trash || 0 }]
+      : []),
   ];
 
   const allCompleted = counts.all > 0 && counts.all === counts.completed;
@@ -79,31 +87,26 @@ function TaskFilters({
   return (
     <div className="task-filters-section my-2">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div className="d-flex gap-1 flex-wrap" role="group" aria-label="Task status filters">
+        <div className="d-flex gap-1 flex-wrap align-items-center" role="group" aria-label="Task status filters">
           {filters.map((f) => {
             const isActive = currentFilter === f.key;
-            const inactiveClass =
-              f.highlightDanger && f.count > 0 ? "btn-outline-danger" : "btn-outline-secondary";
-            const activeClass = f.highlightDanger ? "btn-danger" : "btn-primary";
+            const btnClass = isActive
+              ? f.highlightDanger
+                ? "btn-danger"
+                : "btn-primary"
+              : f.highlightDanger
+                ? "btn-outline-danger"
+                : "filter-pill-inactive";
             return (
               <button
                 key={f.key}
                 type="button"
-                className={`btn btn-sm rounded-pill px-2 py-1 ${isActive ? activeClass : inactiveClass} d-inline-flex align-items-center gap-1`}
+                className={`btn btn-sm rounded-pill px-3 py-1 filter-pill-btn ${btnClass} d-inline-flex align-items-center gap-1`}
                 onClick={() => onFilterChange(f.key)}
               >
                 <span>{f.label}</span>
                 {f.count > 0 && (
-                  <span
-                    className={`badge rounded-pill ${
-                      isActive
-                        ? "bg-white text-dark"
-                        : f.highlightDanger
-                          ? "bg-danger text-white"
-                          : "bg-secondary-subtle text-body"
-                    }`}
-                    style={{ fontSize: "0.68rem" }}
-                  >
+                  <span className="opacity-75" style={{ fontSize: "0.75rem" }}>
                     {f.count}
                   </span>
                 )}
@@ -112,9 +115,9 @@ function TaskFilters({
           })}
         </div>
 
-        <div className="d-flex align-items-center gap-2">
+        <div className="d-flex align-items-center gap-1">
           <select
-            className="form-select form-select-sm"
+            className="form-select form-select-sm border-0 bg-body-tertiary"
             style={{ width: "auto" }}
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
@@ -123,23 +126,22 @@ function TaskFilters({
           >
             <option value="default">Sort: Default</option>
             <option value="manual">Custom Order</option>
-            <option value="newest">Newest First</option>
+            <option value="newest">Newest</option>
             <option value="dueDate">Due Date</option>
             <option value="priority">Priority</option>
-            <option value="name">Name (A-Z)</option>
+            <option value="name">A–Z</option>
           </select>
 
           <button
             type="button"
             className={`btn btn-sm d-inline-flex align-items-center gap-1 ${
-              showMoreFilters || secondaryFilterCount > 0 ? "btn-primary" : "btn-outline-secondary"
+              showMoreFilters || secondaryFilterCount > 0 ? "btn-primary" : "filter-pill-inactive"
             }`}
             onClick={() => setShowMoreFilters((prev) => !prev)}
             title="Filter by priority, category, or tag"
             aria-expanded={showMoreFilters}
           >
             <RiFilter3Line size={15} />
-            <span className="d-none d-sm-inline">Filter</span>
             {secondaryFilterCount > 0 && (
               <span className="badge bg-white text-dark rounded-pill" style={{ fontSize: "0.65rem" }}>
                 {secondaryFilterCount}
@@ -151,7 +153,7 @@ function TaskFilters({
             <button
               type="button"
               className={`btn btn-sm d-inline-flex align-items-center ${
-                isSelectionMode ? "btn-primary" : "btn-outline-secondary"
+                isSelectionMode ? "btn-primary" : "filter-pill-inactive"
               }`}
               onClick={() => setShowActionsMenu((prev) => !prev)}
               title="More actions & tools"
@@ -225,6 +227,19 @@ function TaskFilters({
                   <RiPrinterLine size={15} />
                   <span>Print Checklist</span>
                 </button>
+                {onOpenShortcuts && (
+                  <button
+                    type="button"
+                    className="dropdown-item rounded d-flex align-items-center gap-2 small py-2"
+                    onClick={() => {
+                      setShowActionsMenu(false);
+                      onOpenShortcuts();
+                    }}
+                  >
+                    <RiKeyboardLine size={15} />
+                    <span>Keyboard Shortcuts</span>
+                  </button>
+                )}
                 {(counts.completed > 0 || (counts.all > 0 && onClearAll)) && (
                   <div className="dropdown-divider my-1" />
                 )}

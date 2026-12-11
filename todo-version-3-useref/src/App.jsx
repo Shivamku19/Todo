@@ -266,42 +266,46 @@ function AppContent() {
   return (
     <div className={`todo-container container py-4 ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
       <Header
-        onOpenShortcuts={() => setIsShortcutsOpen(true)}
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         focusTask={focusTask}
-        inProgressCount={inProgressTasks.length}
+        activeCount={counts.active}
       />
       <Item1 />
       <TaskStats total={counts.all} completed={counts.completed} />
-      <div className="d-flex align-items-center justify-content-between gap-2 flex-wrap my-2">
-        <div className="flex-grow-1" style={{ minWidth: "240px" }}>
-          <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-        </div>
-        <ViewSwitcher viewMode={viewMode} onViewChange={setViewMode} />
-      </div>
-      <TaskFilters
-        currentFilter={filter}
-        onFilterChange={setFilter}
-        counts={counts}
-        visibleCount={sortedItems.length}
-        hasActiveFilters={hasActiveFilters}
-        onResetFilters={handleResetFilters}
-        onClearCompleted={clearCompleted}
-        onClearAll={clearAll}
-        onToggleAll={toggleAllCompleted}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
-        allTags={allTags}
-        selectedTag={selectedTag}
-        onSelectTag={setSelectedTag}
-        allCategories={allCategories}
-        selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
-        selectedPriority={selectedPriority}
-        onSelectPriority={setSelectedPriority}
-        isSelectionMode={isSelectionMode}
-        onToggleSelectionMode={viewMode === "list" ? handleToggleSelectionMode : undefined}
-      />
+      {(counts.all > 0 || counts.trash > 0) && (
+        <>
+          <div className="d-flex align-items-center justify-content-between gap-2 my-2">
+            <div className="flex-grow-1" style={{ minWidth: "180px" }}>
+              <SearchBar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+            </div>
+            <ViewSwitcher viewMode={viewMode} onViewChange={setViewMode} />
+          </div>
+          <TaskFilters
+            currentFilter={filter}
+            onFilterChange={setFilter}
+            counts={counts}
+            visibleCount={sortedItems.length}
+            hasActiveFilters={hasActiveFilters}
+            onResetFilters={handleResetFilters}
+            onClearCompleted={clearCompleted}
+            onClearAll={clearAll}
+            onToggleAll={toggleAllCompleted}
+            sortBy={sortBy}
+            onSortChange={setSortBy}
+            allTags={allTags}
+            selectedTag={selectedTag}
+            onSelectTag={setSelectedTag}
+            allCategories={allCategories}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            selectedPriority={selectedPriority}
+            onSelectPriority={setSelectedPriority}
+            isSelectionMode={isSelectionMode}
+            onToggleSelectionMode={viewMode === "list" ? handleToggleSelectionMode : undefined}
+            onOpenShortcuts={() => setIsShortcutsOpen(true)}
+          />
+        </>
+      )}
       {viewMode === "list" && isSelectionMode && (
         <BulkActionBar
           selectedCount={validSelectedIds.length}

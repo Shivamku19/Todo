@@ -4,13 +4,13 @@ function SearchBar({ searchQuery, onSearchChange }) {
   return (
     <div className="search-bar-container">
       <div className="input-group input-group-sm">
-        <span className="input-group-text bg-body border-end-0 text-muted">
-          <RiSearchLine size={18} />
+        <span className="input-group-text bg-body-tertiary border-0 text-muted">
+          <RiSearchLine size={16} />
         </span>
         <input
           type="text"
-          className="form-control border-start-0 border-end-0 ps-0"
-          placeholder="Search tasks..."
+          className="form-control bg-body-tertiary border-0 ps-0 shadow-none"
+          placeholder="Search tasks... ( / )"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           onKeyDown={(e) => {
@@ -21,22 +21,15 @@ function SearchBar({ searchQuery, onSearchChange }) {
           }}
           aria-label="Search tasks"
         />
-        {searchQuery ? (
+        {searchQuery && (
           <button
-            className="btn btn-outline-secondary border-start-0 bg-body"
+            className="btn btn-sm bg-body-tertiary border-0 text-muted"
             type="button"
             onClick={() => onSearchChange("")}
             title="Clear search"
           >
-            <RiCloseLine size={18} />
+            <RiCloseLine size={16} />
           </button>
-        ) : (
-          <span
-            className="input-group-text bg-body border-start-0 text-muted"
-            title="Press / to focus search"
-          >
-            <kbd className="bg-body-secondary text-body border px-1 rounded small">/</kbd>
-          </span>
         )}
       </div>
     </div>

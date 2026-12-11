@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   RiSunLine,
   RiMoonClearLine,
-  RiKeyboardLine,
   RiVolumeUpLine,
   RiVolumeMuteLine,
   RiSearchLine,
@@ -13,10 +12,9 @@ import { isSoundEnabled, setSoundEnabled } from "../utils/soundEffects";
 import PomodoroModal from "./PomodoroModal";
 
 function Header({
-  onOpenShortcuts,
   onOpenCommandPalette,
   focusTask = null,
-  inProgressCount = 0,
+  activeCount = 0,
 }) {
   const { theme, toggleTheme } = useTheme();
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
@@ -30,12 +28,12 @@ function Header({
 
   return (
     <>
-      <header className="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-        <div className="d-flex align-items-center gap-2">
+      <header className="d-flex align-items-center justify-content-between mb-3 gap-2">
+        <div className="d-flex align-items-baseline gap-2">
           <h1 className="head mb-0 fs-3 fw-bold">Tasks</h1>
-          {inProgressCount > 0 && (
-            <span className="badge bg-primary-subtle text-primary border border-primary-subtle">
-              {inProgressCount} active
+          {activeCount > 0 && (
+            <span className="small text-muted">
+              {activeCount} left
             </span>
           )}
         </div>
@@ -43,7 +41,7 @@ function Header({
           {focusTask && (
             <button
               type="button"
-              className="btn btn-sm btn-link text-decoration-none text-secondary p-2"
+              className="btn btn-sm btn-link text-decoration-none text-secondary p-2 header-icon-btn"
               onClick={() => setIsFocusModalOpen(true)}
               title={`Focus timer (${focusTask.name})`}
               aria-label="Start Pomodoro focus timer"
@@ -54,18 +52,17 @@ function Header({
           {onOpenCommandPalette && (
             <button
               type="button"
-              className="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 px-2 py-1 rounded-pill"
+              className="btn btn-sm btn-link text-decoration-none text-secondary p-2 header-icon-btn"
               onClick={onOpenCommandPalette}
               title="Quick Command Palette (Ctrl+K)"
               aria-label="Open command palette"
             >
-              <RiSearchLine size={14} />
-              <span className="d-none d-sm-inline small">Ctrl+K</span>
+              <RiSearchLine size={18} />
             </button>
           )}
           <button
             type="button"
-            className="btn btn-sm btn-link text-decoration-none p-2"
+            className="btn btn-sm btn-link text-decoration-none p-2 header-icon-btn"
             onClick={handleToggleSound}
             title={soundOn ? "Mute sound effects" : "Enable sound effects"}
             aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
@@ -76,20 +73,9 @@ function Header({
               <RiVolumeMuteLine size={18} className="text-muted" />
             )}
           </button>
-          {onOpenShortcuts && (
-            <button
-              type="button"
-              className="btn btn-sm btn-link text-decoration-none text-secondary p-2"
-              onClick={onOpenShortcuts}
-              title="Keyboard shortcuts (?)"
-              aria-label="Keyboard shortcuts"
-            >
-              <RiKeyboardLine size={18} />
-            </button>
-          )}
           <button
             type="button"
-            className="btn btn-sm btn-link text-decoration-none p-2"
+            className="btn btn-sm btn-link text-decoration-none p-2 header-icon-btn"
             onClick={toggleTheme}
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             aria-label="Toggle dark mode"
