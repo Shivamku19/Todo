@@ -215,7 +215,7 @@ body {
 }
 
 .kg-row {
-  margin: 0.75rem 0;
+  margin: 0.15rem 0;
   align-items: center;
 }
 
@@ -528,23 +528,45 @@ body {
 
 .reorder-btns,
 .drag-handle {
-  opacity: 0.35;
+  opacity: 0;
   transition: opacity var(--transition-speed);
 }
 
 .todo-item-card:hover .reorder-btns,
-.todo-item-card:hover .drag-handle {
+.todo-item-card:focus-within .reorder-btns,
+.todo-item-card:hover .drag-handle,
+.todo-item-card:focus-within .drag-handle {
+  opacity: 0.75;
+}
+
+.star-btn:not(.star-is-pinned) {
+  opacity: 0;
+  transition: opacity var(--transition-speed), transform var(--transition-speed);
+}
+
+.todo-item-card:hover .star-btn:not(.star-is-pinned),
+.todo-item-card:focus-within .star-btn:not(.star-is-pinned) {
   opacity: 1;
 }
 
 .card-action-btn {
-  opacity: 0.75;
+  opacity: 0.25;
   transition: opacity var(--transition-speed), transform var(--transition-speed);
 }
 
 .todo-item-card:hover .card-action-btn,
+.todo-item-card:focus-within .card-action-btn,
 .card-action-btn:focus {
   opacity: 1;
+}
+
+@media (hover: none) {
+  .reorder-btns,
+  .drag-handle,
+  .star-btn:not(.star-is-pinned),
+  .card-action-btn {
+    opacity: 0.75;
+  }
 }
 
 [data-bs-theme="dark"] .dropdown-menu {

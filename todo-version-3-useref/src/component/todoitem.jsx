@@ -105,6 +105,15 @@ function Todoitem({
   const totalSubtasks = subtasks.length;
 
   const dueStatus = getDueDateStatus(tododate, isCompleted, item?.dueTime);
+  const showPriorityBadge = item?.priority && item.priority.toLowerCase() !== PRIORITY_LEVELS.MEDIUM;
+  const showCategoryBadge = item?.category && item.category !== "General";
+  const hasMetadataBadges =
+    isInProgress ||
+    showPriorityBadge ||
+    showCategoryBadge ||
+    item?.pomodoros > 0 ||
+    (item?.recurrence && item.recurrence !== RECURRENCE_OPTIONS.NONE) ||
+    (Array.isArray(item?.tags) && item.tags.length > 0);
 
   const startEditing = () => {
     setEditedName(todoname);
@@ -399,79 +408,83 @@ function Todoitem({
           </button>
         </div>
         <div className="col" style={{ minWidth: 0 }}>
-          <div className="d-flex align-items-center gap-1">
+          <div className="d-flex align-items-center gap-2">
             <button
               type="button"
-              className="btn btn-link p-0 text-decoration-none star-btn flex-shrink-0"
+              className={`btn btn-link p-0 text-decoration-none star-btn flex-shrink-0 ${
+                item?.isPinned ? "star-is-pinned" : ""
+              }`}
               onClick={() => togglePinItem && togglePinItem(targetIdentifier)}
               title={item?.isPinned ? "Unpin task" : "Star / Pin to top"}
               aria-label={item?.isPinned ? "Unpin task" : "Star / Pin to top"}
             >
               {item?.isPinned ? (
-                <RiStarFill size={17} className="text-warning" />
+                <RiStarFill size={16} className="text-warning" />
               ) : (
-                <RiStarLine size={17} className="text-muted star-unpinned" />
+                <RiStarLine size={16} className="text-muted star-unpinned" />
               )}
             </button>
             <span className={`text-truncate fw-medium ${isCompleted ? 'text-decoration-line-through text-muted' : ''}`} title={todoname}>
               <HighlightText text={todoname} query={searchQuery} />
             </span>
           </div>
-          <div className="d-flex align-items-center gap-1 mt-1 flex-wrap">
-            {isInProgress && (
-              <span className="badge bg-primary-subtle text-primary border border-primary-subtle">
-                In Progress
-              </span>
-            )}
-            {item?.priority && (
-              <span className={`priority-badge priority-${item.priority.toLowerCase()}`}>
-                {item.priority}
-              </span>
-            )}
-            {item?.category && (
-              <button
-                type="button"
-                className={`category-tag category-${item.category.toLowerCase()} border-0 ${
-                  selectedCategory === item.category ? "ring-active" : ""
-                }`}
-                style={{ cursor: onSelectCategory ? "pointer" : "default" }}
-                onClick={() => onSelectCategory && onSelectCategory(item.category)}
-                title={onSelectCategory ? `Filter by ${item.category}` : undefined}
-              >
-                {item.category}
-              </button>
-            )}
-            {item?.pomodoros > 0 && (
-              <span className="badge bg-danger text-white small" title={`${item.pomodoros} focus sessions completed`}>
-                🍅 {item.pomodoros}
-              </span>
-            )}
-            {item?.recurrence && item.recurrence !== RECURRENCE_OPTIONS.NONE && (
-              <span
-                className="badge bg-info-subtle text-info-emphasis border small text-capitalize"
-                title={`Repeats ${item.recurrence}`}
-              >
-                🔁 {item.recurrence}
-              </span>
-            )}
-            {Array.isArray(item?.tags) &&
-              item.tags.map((tag) => (
+          {hasMetadataBadges && (
+            <div className="d-flex align-items-center gap-1 mt-1 flex-wrap">
+              {isInProgress && (
+                <span className="badge bg-primary-subtle text-primary border border-primary-subtle">
+                  In Progress
+                </span>
+              )}
+              {showPriorityBadge && (
+                <span className={`priority-badge priority-${item.priority.toLowerCase()}`}>
+                  {item.priority}
+                </span>
+              )}
+              {showCategoryBadge && (
                 <button
-                  key={tag}
                   type="button"
-                  className={`badge border small ${
-                    selectedTag === tag
-                      ? "bg-primary text-white border-primary"
-                      : "bg-body-secondary text-body-secondary"
+                  className={`category-tag category-${item.category.toLowerCase()} border-0 ${
+                    selectedCategory === item.category ? "ring-active" : ""
                   }`}
-                  style={{ cursor: onSelectTag ? "pointer" : "default" }}
-                  onClick={() => onSelectTag && onSelectTag(tag)}
-                  title={onSelectTag ? `Filter by #${tag}` : undefined}
+                  style={{ cursor: onSelectCategory ? "pointer" : "default" }}
+                  onClick={() => onSelectCategory && onSelectCategory(item.category)}
+                  title={onSelectCategory ? `Filter by ${item.category}` : undefined}
                 >
-                  #{tag}
+                  {item.category}
                 </button>
-              ))}
-          </div>
+              )}
+              {item?.pomodoros > 0 && (
+                <span className="badge bg-danger text-white small" title={`${item.pomodoros} focus sessions completed`}>
+                  🍅 {item.pomodoros}
+                </span>
+              )}
+              {item?.recurrence && item.recurrence !== RECURRENCE_OPTIONS.NONE && (
+                <span
+                  className="badge bg-info-subtle text-info-emphasis border small text-capitalize"
+                  title={`Repeats ${item.recurrence}`}
+                >
+                  🔁 {item.recurrence}
+                </span>
+              )}
+              {Array.isArray(item?.tags) &&
+                item.tags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    className={`badge border small ${
+                      selectedTag === tag
+                        ? "bg-primary text-white border-primary"
+                        : "bg-body-secondary text-body-secondary"
+                    }`}
+                    style={{ cursor: onSelectTag ? "pointer" : "default" }}
+                    onClick={() => onSelectTag && onSelectTag(tag)}
+                    title={onSelectTag ? `Filter by #${tag}` : undefined}
+                  >
+                    #{tag}
+                  </button>
+                ))}
+            </div>
+          )}
         </div>
         {dueStatus && (
           <div className="col-12 col-md-auto small">

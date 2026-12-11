@@ -87,47 +87,58 @@ function Item1({ onnewitem }) {
 
   return (
     <div className="container px-0 mb-3">
-      <form onSubmit={handlebuttonclk} className="task-input-form p-2 p-sm-3 rounded-3 border bg-body-tertiary">
-        <div className="d-flex gap-2 flex-wrap flex-sm-nowrap align-items-center">
+      <form onSubmit={handlebuttonclk} className="task-input-form p-2 rounded-3 border bg-body-tertiary">
+        <div className="d-flex gap-2 align-items-center">
           <input
             type="text"
-            className="todo form-control flex-grow-1"
+            className="todo form-control border-0 bg-transparent shadow-none flex-grow-1"
             placeholder="Add a task..."
             ref={todonameelement}
             aria-label="New task title"
           />
           <input
             type="date"
-            className="inputdate form-control"
-            style={{ maxWidth: "155px" }}
+            className="inputdate form-control form-control-sm border-0 bg-body d-none d-sm-block"
+            style={{ maxWidth: "138px" }}
             ref={duedateelement}
             title="Due date"
             aria-label="Due date"
           />
           <button
             type="button"
-            className={`btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-2 ${
-              showOptions || hasCustomOptions ? "btn-primary" : "btn-outline-secondary"
+            className={`btn btn-sm d-inline-flex align-items-center justify-content-center p-2 ${
+              showOptions || hasCustomOptions ? "btn-primary" : "btn-link text-secondary text-decoration-none"
             }`}
             onClick={() => setShowOptions((prev) => !prev)}
-            title="More options (priority, category, tags, notes)"
+            title="More options (due date, priority, category, tags, notes)"
+            aria-label="More options"
             aria-expanded={showOptions}
           >
-            <RiEqualizerLine size={16} />
-            <span className="d-none d-md-inline small">Options</span>
+            <RiEqualizerLine size={17} />
           </button>
           <button
             type="submit"
-            className="btn btn-primary btns d-inline-flex align-items-center gap-1 px-3"
+            className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 px-3 py-2 rounded-2 fw-medium"
             title="Add Task"
           >
-            <RiAddLine size={18} />
+            <RiAddLine size={17} />
             <span>Add</span>
           </button>
         </div>
 
         {showOptions && (
-          <div className="mt-3 pt-3 border-top">
+          <div className="mt-2 pt-2 border-top px-1">
+            <div className="d-sm-none mb-2">
+              <input
+                type="date"
+                className="form-control form-control-sm"
+                defaultValue={duedateelement.current?.value || ""}
+                onChange={(e) => {
+                  if (duedateelement.current) duedateelement.current.value = e.target.value;
+                }}
+                aria-label="Due date mobile"
+              />
+            </div>
             <div className="row g-2 align-items-center">
               <div className="col-6 col-md-3">
                 <input
