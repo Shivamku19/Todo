@@ -5,9 +5,11 @@ import {
   RiRestartLine,
   RiCloseLine,
   RiTimerLine,
+  RiHeadphoneLine,
 } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
 import { useToast } from "../context/toast-context";
+import { useFocusMusic } from "../context/focus-music-context";
 import { playTimerAlarmSound } from "../utils/soundEffects";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 
@@ -20,6 +22,13 @@ const MODES = {
 function PomodoroModal({ isOpen, onClose, task }) {
   const { incrementPomodoro } = useTodo();
   const { showToast } = useToast();
+  const {
+    isPlaying: isMusicPlaying,
+    trackId,
+    tracks,
+    togglePlay: toggleMusic,
+    selectTrack,
+  } = useFocusMusic();
 
   const [modeKey, setModeKey] = useState("WORK");
   const [totalDuration, setTotalDuration] = useState(MODES.WORK.duration);
@@ -214,6 +223,38 @@ function PomodoroModal({ isOpen, onClose, task }) {
               >
                 <RiRestartLine size={20} />
               </button>
+            </div>
+
+            {/* Focus Music Strip */}
+            <div className="mt-4 pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+              <div className="d-flex align-items-center gap-2 text-muted small">
+                <RiHeadphoneLine size={16} className={isMusicPlaying ? "text-primary" : ""} />
+                <span>Focus Music</span>
+              </div>
+              <div className="d-flex align-items-center gap-2">
+                <select
+                  className="form-select form-select-sm border-0 bg-body-tertiary"
+                  style={{ width: "auto" }}
+                  value={trackId}
+                  onChange={(e) => selectTrack(e.target.value)}
+                  aria-label="Focus music soundscape"
+                >
+                  {tracks.map((track) => (
+                    <option key={track.id} value={track.id}>
+                      {track.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className={`btn btn-sm rounded-pill px-3 ${
+                    isMusicPlaying ? "btn-primary" : "btn-outline-secondary"
+                  }`}
+                  onClick={toggleMusic}
+                >
+                  {isMusicPlaying ? "Pause" : "Play"}
+                </button>
+              </div>
             </div>
           </div>
         </div>

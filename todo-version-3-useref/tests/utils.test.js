@@ -7,6 +7,11 @@ import {
   getNextRecurrenceDate,
 } from '../src/utils/dateUtils.js';
 import { convertTodosToCsv } from '../src/utils/exportUtils.js';
+import {
+  FOCUS_TRACKS,
+  isValidTrackId,
+  clampVolume,
+} from '../src/utils/focusMusic.js';
 
 describe('dateUtils', () => {
   it('formats local dates as YYYY-MM-DD', () => {
@@ -71,5 +76,21 @@ describe('exportUtils', () => {
     assert.ok(csv.includes('"Buy ""organic"", fresh milk"'));
     assert.ok(csv.includes('groceries; home'));
     assert.ok(csv.includes('"Line 1\nLine 2"'));
+  });
+});
+
+describe('focusMusic', () => {
+  it('defines valid focus tracks and validates track IDs', () => {
+    assert.ok(FOCUS_TRACKS.length >= 5);
+    assert.equal(isValidTrackId('lofi'), true);
+    assert.equal(isValidTrackId('rain'), true);
+    assert.equal(isValidTrackId('nonexistent'), false);
+  });
+
+  it('clamps volume safely between 0 and 1', () => {
+    assert.equal(clampVolume(-0.5), 0);
+    assert.equal(clampVolume(1.5), 1);
+    assert.equal(clampVolume(0.6), 0.6);
+    assert.equal(clampVolume('not-a-number'), 0.45);
   });
 });
