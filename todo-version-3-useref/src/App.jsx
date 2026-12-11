@@ -20,6 +20,8 @@ import { getDueDateStatus } from "./utils/dateUtils";
 import { ToastProvider } from "./context/ToastContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { useTheme } from "./context/theme-context";
+import { FocusMusicProvider } from "./context/FocusMusicContext";
+import { useFocusMusic } from "./context/focus-music-context";
 import "./App.css";
 
 const FILTER_STORAGE_KEY = "todo_filter_pref_v1";
@@ -49,6 +51,7 @@ function AppContent() {
     bulkUpdatePriority,
   } = useTodo();
   const { toggleTheme } = useTheme();
+  const { togglePlay: toggleFocusMusic } = useFocusMusic();
   const [filter, setFilter] = useState(() => getStoredPref(FILTER_STORAGE_KEY, VALID_FILTERS, "all"));
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState(() => getStoredPref(SORT_STORAGE_KEY, VALID_SORTS, "default"));
@@ -250,6 +253,7 @@ function AppContent() {
     { id: "filter-starred", label: "Show Starred Tasks", category: "Filter", action: () => setFilter("starred") },
     { id: "reset-filters", label: "Reset All Filters", category: "Filter", action: handleResetFilters },
     { id: "toggle-select", label: "Toggle Multi-Select Mode", category: "Bulk", action: () => { setViewMode("list"); handleToggleSelectionMode(); } },
+    { id: "toggle-music", label: "Play / Pause Focus Music", category: "Focus", action: toggleFocusMusic },
     { id: "toggle-theme", label: "Toggle Light / Dark Theme", category: "Appearance", action: toggleTheme },
     { id: "shortcuts", label: "Show Keyboard Shortcuts", category: "Help", action: () => setIsShortcutsOpen(true) },
   ];
@@ -382,9 +386,11 @@ function App() {
   return (
     <ThemeProvider>
       <ToastProvider>
-        <TodoItemsContextProvider>
-          <AppContent />
-        </TodoItemsContextProvider>
+        <FocusMusicProvider>
+          <TodoItemsContextProvider>
+            <AppContent />
+          </TodoItemsContextProvider>
+        </FocusMusicProvider>
       </ToastProvider>
     </ThemeProvider>
   );

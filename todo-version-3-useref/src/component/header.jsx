@@ -10,6 +10,7 @@ import {
 import { useTheme } from "../context/theme-context";
 import { isSoundEnabled, setSoundEnabled } from "../utils/soundEffects";
 import PomodoroModal from "./PomodoroModal";
+import FocusMusicPlayer from "./FocusMusicPlayer";
 
 function Header({
   onOpenCommandPalette,
@@ -38,6 +39,7 @@ function Header({
           )}
         </div>
         <div className="d-flex align-items-center gap-1">
+          <FocusMusicPlayer />
           {focusTask && (
             <button
               type="button"
