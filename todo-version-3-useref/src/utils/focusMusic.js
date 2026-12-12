@@ -56,10 +56,18 @@ export const FOCUS_TRACKS = [
   },
 ];
 
+export const AMBIENT_LAYER_IDS = ['rain', 'ocean', 'breeze', 'fireplace', 'night'];
+export const SLEEP_TIMER_OPTIONS = [0, 15, 30, 60];
+
 const STORAGE_TRACK_KEY = 'todo_focus_music_track';
 const STORAGE_VOLUME_KEY = 'todo_focus_music_volume';
+const STORAGE_LAYER_TRACK_KEY = 'todo_focus_music_layer_track';
+const STORAGE_LAYER_ENABLED_KEY = 'todo_focus_music_layer_enabled';
+const STORAGE_LAYER_VOLUME_KEY = 'todo_focus_music_layer_volume';
 const DEFAULT_TRACK_ID = 'lofi';
+const DEFAULT_LAYER_TRACK_ID = 'rain';
 const DEFAULT_VOLUME = 0.45;
+const DEFAULT_LAYER_VOLUME = 0.3;
 
 export function isValidTrackId(trackId) {
   return FOCUS_TRACKS.some((t) => t.id === trackId);
@@ -101,6 +109,57 @@ export function getSavedFocusVolume() {
 export function saveFocusVolume(volume) {
   try {
     localStorage.setItem(STORAGE_VOLUME_KEY, String(clampVolume(volume)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getSavedLayerTrack() {
+  try {
+    const val = localStorage.getItem(STORAGE_LAYER_TRACK_KEY);
+    return AMBIENT_LAYER_IDS.includes(val) ? val : DEFAULT_LAYER_TRACK_ID;
+  } catch {
+    return DEFAULT_LAYER_TRACK_ID;
+  }
+}
+
+export function saveLayerTrack(trackId) {
+  if (!AMBIENT_LAYER_IDS.includes(trackId)) return;
+  try {
+    localStorage.setItem(STORAGE_LAYER_TRACK_KEY, trackId);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getSavedLayerEnabled() {
+  try {
+    return localStorage.getItem(STORAGE_LAYER_ENABLED_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveLayerEnabled(enabled) {
+  try {
+    localStorage.setItem(STORAGE_LAYER_ENABLED_KEY, String(Boolean(enabled)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getSavedLayerVolume() {
+  try {
+    const raw = localStorage.getItem(STORAGE_LAYER_VOLUME_KEY);
+    return raw !== null ? clampVolume(raw) : DEFAULT_LAYER_VOLUME;
+  } catch {
+    return DEFAULT_LAYER_VOLUME;
+  }
+}
+
+export function saveLayerVolume(volume) {
+  try {
+    localStorage.setItem(STORAGE_LAYER_VOLUME_KEY, String(clampVolume(volume)));
   } catch {
     // ignore storage errors
   }
@@ -159,13 +218,16 @@ function createNoiseBuffer(ctx, durationSeconds = 4, type = 'pink') {
 class FocusMusicEngine {
   constructor() {
     this.activeSession = null;
+    this.activeLayerSession = null;
   }
 
-  start(trackId = DEFAULT_TRACK_ID, volume = DEFAULT_VOLUME) {
+  _isSessionAlive(session) {
+    return this.activeSession === session || this.activeLayerSession === session;
+  }
+
+  _createSession(trackId, volume, assignSlot) {
     const ctx = getAudioContext();
     if (!ctx) return false;
-
-    this.stop(true);
 
     const safeTrack = isValidTrackId(trackId) ? trackId : DEFAULT_TRACK_ID;
     const safeVol = clampVolume(volume);
@@ -185,16 +247,16 @@ class FocusMusicEngine {
       intervals,
       trackId: safeTrack,
     };
-    this.activeSession = session;
+    assignSlot(session);
 
     const builders = {
-      lofi: () => this._buildLofiPad(ctx, masterGain, disposables, intervals),
+      lofi: () => this._buildLofiPad(ctx, masterGain, disposables, intervals, session),
       rain: () => this._buildRain(ctx, masterGain, disposables),
       ocean: () => this._buildOcean(ctx, masterGain, disposables),
       focus: () => this._buildDeepFocus(ctx, masterGain, disposables),
-      breeze: () => this._buildForestBreeze(ctx, masterGain, disposables, intervals),
-      fireplace: () => this._buildFireplace(ctx, masterGain, disposables, intervals),
-      night: () => this._buildNightCrickets(ctx, masterGain, disposables, intervals),
+      breeze: () => this._buildForestBreeze(ctx, masterGain, disposables, intervals, session),
+      fireplace: () => this._buildFireplace(ctx, masterGain, disposables, intervals, session),
+      night: () => this._buildNightCrickets(ctx, masterGain, disposables, intervals, session),
       alpha: () => this._buildAlphaWaves(ctx, masterGain, disposables),
     };
 
@@ -204,6 +266,21 @@ class FocusMusicEngine {
     return true;
   }
 
+  start(trackId = DEFAULT_TRACK_ID, volume = DEFAULT_VOLUME) {
+    this._disposeSession(this.activeSession, true);
+    this.activeSession = null;
+    return this._createSession(trackId, volume, (session) => {
+      this.activeSession = session;
+    });
+  }
+
+  startLayer(trackId = DEFAULT_LAYER_TRACK_ID, volume = DEFAULT_LAYER_VOLUME) {
+    this.stopLayer(true);
+    return this._createSession(trackId, volume, (session) => {
+      this.activeLayerSession = session;
+    });
+  }
+
   setVolume(volume) {
     if (!this.activeSession) return;
     const { ctx, masterGain } = this.activeSession;
@@ -211,11 +288,31 @@ class FocusMusicEngine {
     masterGain.gain.setTargetAtTime(Math.max(0.0001, safeVol * 0.65), ctx.currentTime, 0.08);
   }
 
-  stop(immediate = false) {
-    if (!this.activeSession) return;
-    const session = this.activeSession;
-    this.activeSession = null;
+  setLayerVolume(volume) {
+    if (!this.activeLayerSession) return;
+    const { ctx, masterGain } = this.activeLayerSession;
+    const safeVol = clampVolume(volume);
+    masterGain.gain.setTargetAtTime(Math.max(0.0001, safeVol * 0.65), ctx.currentTime, 0.08);
+  }
 
+  stopLayer(immediate = false) {
+    if (!this.activeLayerSession) return;
+    const layer = this.activeLayerSession;
+    this.activeLayerSession = null;
+    this._disposeSession(layer, immediate);
+  }
+
+  stop(immediate = false) {
+    if (this.activeSession) {
+      const session = this.activeSession;
+      this.activeSession = null;
+      this._disposeSession(session, immediate);
+    }
+    this.stopLayer(immediate);
+  }
+
+  _disposeSession(session, immediate = false) {
+    if (!session) return;
     session.intervals.forEach((id) => clearInterval(id));
 
     const cleanup = () => {
@@ -249,7 +346,7 @@ class FocusMusicEngine {
     }
   }
 
-  _buildLofiPad(ctx, destination, disposables, intervals) {
+  _buildLofiPad(ctx, destination, disposables, intervals, session) {
     // Subtle warm vinyl floor
     const noiseSource = ctx.createBufferSource();
     noiseSource.buffer = createNoiseBuffer(ctx, 4, 'brown');
@@ -285,7 +382,7 @@ class FocusMusicEngine {
 
     let chordIndex = 0;
     const playChord = () => {
-      if (!this.activeSession) return;
+      if (!this._isSessionAlive(session)) return;
       const now = ctx.currentTime;
       const notes = chords[chordIndex % chords.length];
       chordIndex += 1;
@@ -419,7 +516,7 @@ class FocusMusicEngine {
     });
   }
 
-  _buildForestBreeze(ctx, destination, disposables, intervals) {
+  _buildForestBreeze(ctx, destination, disposables, intervals, session) {
     const source = ctx.createBufferSource();
     source.buffer = createNoiseBuffer(ctx, 5, 'pink');
     source.loop = true;
@@ -449,7 +546,7 @@ class FocusMusicEngine {
     // Occasional soft pentatonic chimes
     const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0];
     const playChime = () => {
-      if (!this.activeSession) return;
+      if (!this._isSessionAlive(session)) return;
       const now = ctx.currentTime;
       const freq = pentatonic[Math.floor(Math.random() * pentatonic.length)];
       const osc = ctx.createOscillator();
@@ -472,7 +569,7 @@ class FocusMusicEngine {
     intervals.push(id);
   }
 
-  _buildFireplace(ctx, destination, disposables, intervals) {
+  _buildFireplace(ctx, destination, disposables, intervals, session) {
     // Deep warm roar base
     const base = ctx.createBufferSource();
     base.buffer = createNoiseBuffer(ctx, 5, 'brown');
@@ -494,7 +591,7 @@ class FocusMusicEngine {
     // Gentle randomized ember crackles
     const crackleBuffer = createNoiseBuffer(ctx, 0.08, 'pink');
     const playCrackle = () => {
-      if (!this.activeSession) return;
+      if (!this._isSessionAlive(session)) return;
       const now = ctx.currentTime;
       const src = ctx.createBufferSource();
       src.buffer = crackleBuffer;
@@ -522,7 +619,7 @@ class FocusMusicEngine {
     intervals.push(id);
   }
 
-  _buildNightCrickets(ctx, destination, disposables, intervals) {
+  _buildNightCrickets(ctx, destination, disposables, intervals, session) {
     const nightAir = ctx.createBufferSource();
     nightAir.buffer = createNoiseBuffer(ctx, 5, 'pink');
     nightAir.loop = true;
@@ -542,7 +639,7 @@ class FocusMusicEngine {
 
     // Soft distant cricket pulses
     const playChirp = () => {
-      if (!this.activeSession) return;
+      if (!this._isSessionAlive(session)) return;
       const now = ctx.currentTime;
       const baseFreq = 3800 + Math.random() * 350;
       for (let i = 0; i < 3; i += 1) {
