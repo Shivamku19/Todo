@@ -88,6 +88,50 @@
   color: var(--text-main);
 }
 
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.music-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  padding: 0 1px;
+}
+
+.music-eq-bars span {
+  display: inline-block;
+  width: 2.5px;
+  background-color: currentColor;
+  border-radius: 2px;
+  animation: musicEqBounce 0.9s ease-in-out infinite;
+}
+
+.music-eq-bars span:nth-child(1) {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.music-eq-bars span:nth-child(2) {
+  height: 12px;
+  animation-delay: 0.2s;
+}
+
+.music-eq-bars span:nth-child(3) {
+  height: 8px;
+  animation-delay: 0.4s;
+}
+
+@keyframes musicEqBounce {
+  0%, 100% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 body {
   background-color: var(--bg-body);
   color: var(--text-main);
