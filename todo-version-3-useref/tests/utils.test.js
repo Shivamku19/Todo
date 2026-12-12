@@ -9,6 +9,9 @@ import {
 import { convertTodosToCsv } from '../src/utils/exportUtils.js';
 import {
   FOCUS_TRACKS,
+  FOCUS_TRACK_CATEGORIES,
+  AMBIENT_LAYER_IDS,
+  SLEEP_TIMER_OPTIONS,
   isValidTrackId,
   clampVolume,
 } from '../src/utils/focusMusic.js';
@@ -80,10 +83,16 @@ describe('exportUtils', () => {
 });
 
 describe('focusMusic', () => {
-  it('defines valid focus tracks and validates track IDs', () => {
-    assert.ok(FOCUS_TRACKS.length >= 5);
+  it('defines valid focus tracks with categories and validates track IDs', () => {
+    assert.ok(FOCUS_TRACKS.length >= 8);
+    assert.ok(FOCUS_TRACK_CATEGORIES.includes('Brainwaves'));
+    assert.ok(AMBIENT_LAYER_IDS.includes('rain'));
+    assert.deepEqual(SLEEP_TIMER_OPTIONS, [0, 15, 30, 60]);
     assert.equal(isValidTrackId('lofi'), true);
     assert.equal(isValidTrackId('rain'), true);
+    assert.equal(isValidTrackId('fireplace'), true);
+    assert.equal(isValidTrackId('night'), true);
+    assert.equal(isValidTrackId('alpha'), true);
     assert.equal(isValidTrackId('nonexistent'), false);
   });
 
