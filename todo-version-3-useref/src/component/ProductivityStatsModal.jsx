@@ -4,12 +4,15 @@ import {
   RiCheckDoubleLine,
   RiAlarmWarningLine,
   RiListCheck2,
+  RiTrophyLine,
 } from "react-icons/ri";
 import { getDueDateStatus } from "../utils/dateUtils";
 import { useEscapeKey } from "../hooks/useEscapeKey";
+import { useFocusCompetition } from "../context/focus-competition-context";
 
 function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
   useEscapeKey(isOpen, onClose);
+  const { userStats, userRank, totalParticipants } = useFocusCompetition();
 
   if (!isOpen) return null;
 
@@ -119,6 +122,18 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
             </div>
 
             {/* Task Health Alert Summary */}
+            <div className="alert alert-info d-flex align-items-center justify-content-between gap-2 mb-3 py-2">
+              <span className="small d-flex align-items-center gap-2">
+                <RiTrophyLine size={18} className="text-warning flex-shrink-0" />
+                <span>
+                  <strong>National Consistency Standing:</strong> Rank{" "}
+                  <strong>#{userRank || "-"}</strong> of {totalParticipants} ·{" "}
+                  {userStats.monthlyHours}h this month · {userStats.currentStreak}d streak (
+                  {userStats.consistencyScore} pts)
+                </span>
+              </span>
+            </div>
+
             {(overdueCount > 0 || dueTodayCount > 0) && (
               <div className="alert alert-warning d-flex align-items-center gap-2 mb-4 py-2">
                 <RiAlarmWarningLine size={20} className="flex-shrink-0 text-warning" />

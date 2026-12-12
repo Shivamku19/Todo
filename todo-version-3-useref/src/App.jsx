@@ -53,7 +53,11 @@ function AppContent() {
     bulkUpdatePriority,
   } = useTodo();
   const { toggleTheme } = useTheme();
-  const { togglePlay: toggleFocusMusic } = useFocusMusic();
+  const {
+    togglePlay: toggleFocusMusic,
+    nextTrack: nextFocusTrack,
+    toggleLayer: toggleFocusLayer,
+  } = useFocusMusic();
   const [filter, setFilter] = useState(() => getStoredPref(FILTER_STORAGE_KEY, VALID_FILTERS, "all"));
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState(() => getStoredPref(SORT_STORAGE_KEY, VALID_SORTS, "default"));
@@ -113,9 +117,16 @@ function AppContent() {
         e.preventDefault();
         const taskInput = document.querySelector("input.todo");
         taskInput?.focus();
+      } else if ((e.key === "m" || e.key === "M") && !isInput) {
+        e.preventDefault();
+        toggleFocusMusic();
+      } else if ((e.key === "l" || e.key === "L") && !isInput) {
+        e.preventDefault();
+        setIsLeaderboardOpen((prev) => !prev);
       } else if (e.key === "Escape") {
         setIsShortcutsOpen(false);
         setIsCommandPaletteOpen(false);
+        setIsLeaderboardOpen(false);
         if (isInput && document.activeElement instanceof HTMLElement) {
           document.activeElement.blur();
         }
@@ -124,7 +135,7 @@ function AppContent() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [toggleFocusMusic]);
 
   const nonTrashedItems = todoItems.filter((t) => !t.trashed);
   const trashedItems = todoItems.filter((t) => t.trashed);
@@ -256,7 +267,10 @@ function AppContent() {
     { id: "filter-starred", label: "Show Starred Tasks", category: "Filter", action: () => setFilter("starred") },
     { id: "reset-filters", label: "Reset All Filters", category: "Filter", action: handleResetFilters },
     { id: "toggle-select", label: "Toggle Multi-Select Mode", category: "Bulk", action: () => { setViewMode("list"); handleToggleSelectionMode(); } },
+    { id: "open-leaderboard", label: "Open National Focus Leaderboard (Top 3 Prizes)", category: "Competition", action: () => setIsLeaderboardOpen(true) },
     { id: "toggle-music", label: "Play / Pause Focus Music", category: "Focus", action: toggleFocusMusic },
+    { id: "next-track", label: "Next Focus Music Track", category: "Focus", action: nextFocusTrack },
+    { id: "toggle-layer", label: "Toggle Ambient Sound Layer Mix", category: "Focus", action: toggleFocusLayer },
     { id: "toggle-theme", label: "Toggle Light / Dark Theme", category: "Appearance", action: toggleTheme },
     { id: "shortcuts", label: "Show Keyboard Shortcuts", category: "Help", action: () => setIsShortcutsOpen(true) },
   ];

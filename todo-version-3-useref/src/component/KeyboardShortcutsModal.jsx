@@ -7,6 +7,8 @@ function KeyboardShortcutsModal({ isOpen, onClose }) {
     { key: "Ctrl+K", description: "Open quick Command Palette" },
     { key: "N", description: "Focus new task input field" },
     { key: "/", description: "Focus search bar" },
+    { key: "M", description: "Play / Pause Focus Music" },
+    { key: "L", description: "Open National Focus Leaderboard" },
     { key: "?", description: "Open keyboard shortcuts guide" },
     { key: "Esc", description: "Close dialogs and clear focus" },
     { key: "Enter", description: "Save inline task edit or add task" },
