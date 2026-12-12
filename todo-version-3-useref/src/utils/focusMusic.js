@@ -3,31 +3,56 @@
  * Synthesizes calming, loop-free ambient music and nature soundscapes locally without external audio files.
  */
 
+export const FOCUS_TRACK_CATEGORIES = ['All', 'Music', 'Nature', 'Brainwaves'];
+
 export const FOCUS_TRACKS = [
   {
     id: 'lofi',
     name: 'Warm Lo-Fi',
     subtitle: 'Soft ambient chords',
+    category: 'Music',
   },
   {
     id: 'rain',
     name: 'Soft Rain',
     subtitle: 'Steady rainfall',
+    category: 'Nature',
   },
   {
     id: 'ocean',
     name: 'Ocean Waves',
     subtitle: 'Calm rhythmic surf',
+    category: 'Nature',
   },
   {
     id: 'focus',
     name: 'Deep Focus',
     subtitle: 'Warm harmonic drone',
+    category: 'Brainwaves',
   },
   {
     id: 'breeze',
     name: 'Forest Breeze',
     subtitle: 'Soft wind & chimes',
+    category: 'Nature',
+  },
+  {
+    id: 'fireplace',
+    name: 'Crackling Hearth',
+    subtitle: 'Warm fire & embers',
+    category: 'Nature',
+  },
+  {
+    id: 'night',
+    name: 'Night Crickets',
+    subtitle: 'Calm evening meadow',
+    category: 'Nature',
+  },
+  {
+    id: 'alpha',
+    name: 'Alpha Study Waves',
+    subtitle: '10Hz rhythmic focus pulse',
+    category: 'Brainwaves',
   },
 ];
 
@@ -153,25 +178,28 @@ class FocusMusicEngine {
     const disposables = [];
     const intervals = [];
 
-    if (safeTrack === 'lofi') {
-      this._buildLofiPad(ctx, masterGain, disposables, intervals);
-    } else if (safeTrack === 'rain') {
-      this._buildRain(ctx, masterGain, disposables);
-    } else if (safeTrack === 'ocean') {
-      this._buildOcean(ctx, masterGain, disposables);
-    } else if (safeTrack === 'focus') {
-      this._buildDeepFocus(ctx, masterGain, disposables);
-    } else if (safeTrack === 'breeze') {
-      this._buildForestBreeze(ctx, masterGain, disposables, intervals);
-    }
-
-    this.activeSession = {
+    const session = {
       ctx,
       masterGain,
       disposables,
       intervals,
       trackId: safeTrack,
     };
+    this.activeSession = session;
+
+    const builders = {
+      lofi: () => this._buildLofiPad(ctx, masterGain, disposables, intervals),
+      rain: () => this._buildRain(ctx, masterGain, disposables),
+      ocean: () => this._buildOcean(ctx, masterGain, disposables),
+      focus: () => this._buildDeepFocus(ctx, masterGain, disposables),
+      breeze: () => this._buildForestBreeze(ctx, masterGain, disposables, intervals),
+      fireplace: () => this._buildFireplace(ctx, masterGain, disposables, intervals),
+      night: () => this._buildNightCrickets(ctx, masterGain, disposables, intervals),
+      alpha: () => this._buildAlphaWaves(ctx, masterGain, disposables),
+    };
+
+    const buildTrack = builders[safeTrack];
+    if (buildTrack) buildTrack();
 
     return true;
   }
@@ -442,6 +470,136 @@ class FocusMusicEngine {
     playChime();
     const id = setInterval(playChime, 3400);
     intervals.push(id);
+  }
+
+  _buildFireplace(ctx, destination, disposables, intervals) {
+    // Deep warm roar base
+    const base = ctx.createBufferSource();
+    base.buffer = createNoiseBuffer(ctx, 5, 'brown');
+    base.loop = true;
+
+    const baseFilter = ctx.createBiquadFilter();
+    baseFilter.type = 'lowpass';
+    baseFilter.frequency.value = 380;
+
+    const baseGain = ctx.createGain();
+    baseGain.gain.value = 0.55;
+
+    base.connect(baseFilter);
+    baseFilter.connect(baseGain);
+    baseGain.connect(destination);
+    base.start();
+    disposables.push(base, baseFilter, baseGain);
+
+    // Gentle randomized ember crackles
+    const crackleBuffer = createNoiseBuffer(ctx, 0.08, 'pink');
+    const playCrackle = () => {
+      if (!this.activeSession) return;
+      const now = ctx.currentTime;
+      const src = ctx.createBufferSource();
+      src.buffer = crackleBuffer;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 1800 + Math.random() * 2400;
+      bp.Q.value = 2.5;
+
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.08 + Math.random() * 0.08, now + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+      src.connect(bp);
+      bp.connect(g);
+      g.connect(destination);
+      src.start(now);
+      src.stop(now + 0.07);
+    };
+
+    const id = setInterval(() => {
+      if (Math.random() > 0.35) playCrackle();
+    }, 320);
+    intervals.push(id);
+  }
+
+  _buildNightCrickets(ctx, destination, disposables, intervals) {
+    const nightAir = ctx.createBufferSource();
+    nightAir.buffer = createNoiseBuffer(ctx, 5, 'pink');
+    nightAir.loop = true;
+
+    const airFilter = ctx.createBiquadFilter();
+    airFilter.type = 'lowpass';
+    airFilter.frequency.value = 460;
+
+    const airGain = ctx.createGain();
+    airGain.gain.value = 0.22;
+
+    nightAir.connect(airFilter);
+    airFilter.connect(airGain);
+    airGain.connect(destination);
+    nightAir.start();
+    disposables.push(nightAir, airFilter, airGain);
+
+    // Soft distant cricket pulses
+    const playChirp = () => {
+      if (!this.activeSession) return;
+      const now = ctx.currentTime;
+      const baseFreq = 3800 + Math.random() * 350;
+      for (let i = 0; i < 3; i += 1) {
+        const startAt = now + i * 0.065;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq, startAt);
+
+        g.gain.setValueAtTime(0.0001, startAt);
+        g.gain.linearRampToValueAtTime(0.018, startAt + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.045);
+
+        osc.connect(g);
+        g.connect(destination);
+        osc.start(startAt);
+        osc.stop(startAt + 0.05);
+      }
+    };
+
+    playChirp();
+    const id = setInterval(playChirp, 2100);
+    intervals.push(id);
+  }
+
+  _buildAlphaWaves(ctx, destination, disposables) {
+    // Gentle 10Hz rhythmic modulation over soothing warm carrier tones (200Hz & 210Hz)
+    const freqs = [200, 210, 300];
+    freqs.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.value = idx < 2 ? 0.075 : 0.03;
+
+      osc.connect(gain);
+      gain.connect(destination);
+      osc.start();
+      disposables.push(osc, gain);
+    });
+
+    const pad = ctx.createBufferSource();
+    pad.buffer = createNoiseBuffer(ctx, 5, 'brown');
+    pad.loop = true;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 240;
+
+    const padGain = ctx.createGain();
+    padGain.gain.value = 0.22;
+
+    pad.connect(filter);
+    filter.connect(padGain);
+    padGain.connect(destination);
+    pad.start();
+    disposables.push(pad, filter, padGain);
   }
 }
 
