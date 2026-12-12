@@ -10,6 +10,7 @@ import {
 import { useTodo } from "../store/todo-context";
 import { useToast } from "../context/toast-context";
 import { useFocusMusic } from "../context/focus-music-context";
+import { useFocusCompetition } from "../context/focus-competition-context";
 import { playTimerAlarmSound } from "../utils/soundEffects";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 
@@ -22,6 +23,7 @@ const MODES = {
 function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
   const { incrementPomodoro } = useTodo();
   const { showToast } = useToast();
+  const { logFocusMinutes, userRank, userStats } = useFocusCompetition();
   const {
     isPlaying: isMusicPlaying,
     trackId,
@@ -79,14 +81,15 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
       if (modeKey === "WORK") {
         const completedMinutes = Math.max(1, Math.round(totalDuration / 60));
         if (task && incrementPomodoro) incrementPomodoro(task.id);
+        if (logFocusMinutes) logFocusMinutes(completedMinutes);
         if (onFocusSessionComplete) {
           onFocusSessionComplete(completedMinutes, task);
         }
         if (showToast) {
           showToast(
             task
-              ? `🎉 Focus session (${completedMinutes}m) completed for "${task.name}"!`
-              : `🎉 Focus session (${completedMinutes}m) completed!`,
+              ? `🎉 Focus session (${completedMinutes}m) completed for "${task.name}" & logged to Leaderboard!`
+              : `🎉 Focus session (${completedMinutes}m) completed & logged to Leaderboard!`,
             "success",
             4000
           );
@@ -101,7 +104,7 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isRunning, timeLeft, modeKey, task, totalDuration, incrementPomodoro, onFocusSessionComplete, showToast]);
+  }, [isRunning, timeLeft, modeKey, task, totalDuration, incrementPomodoro, logFocusMinutes, onFocusSessionComplete, showToast]);
 
   if (!isOpen) return null;
 
@@ -287,6 +290,12 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
                 <label className="form-check-label small text-muted" htmlFor="pomodoro-autoplay-music">
                   Auto-play Focus Music when starting a Work session
                 </label>
+              </div>
+              <div className="mt-2 pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+                <span>National League Standing</span>
+                <span className="fw-semibold text-primary">
+                  🏆 #{userRank || "-"} · {userStats.monthlyHours}h · {userStats.currentStreak}d streak
+                </span>
               </div>
             </div>
           </div>
