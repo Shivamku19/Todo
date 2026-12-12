@@ -648,6 +648,60 @@ body {
   border: 1px solid #fef3c7;
 }
 
+.heatmap-day-cell {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  user-select: none;
+}
+
+.heatmap-cell-inactive {
+  background-color: #e2e8f0;
+  color: #64748b;
+}
+
+.heatmap-cell-active {
+  background-color: #a7f3d0;
+  color: #065f46;
+}
+
+.heatmap-cell-goal {
+  background-color: #10b981;
+  color: #ffffff;
+}
+
+.heatmap-cell-future {
+  background-color: transparent;
+  color: var(--text-muted);
+  border-color: var(--border-color);
+  opacity: 0.5;
+}
+
+.heatmap-cell-today {
+  box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+[data-bs-theme="dark"] .heatmap-cell-inactive {
+  background-color: #334155;
+  color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .heatmap-cell-active {
+  background-color: #065f46;
+  color: #a7f3d0;
+}
+
+[data-bs-theme="dark"] .table-light {
+  --bs-table-bg: #0f172a;
+  --bs-table-color: #cbd5e1;
+}
+
 @media (max-width: 576px) {
   .todo-container {
     padding: 1rem;

@@ -11,13 +11,18 @@ import {
   RiSearchLine,
   RiAddCircleLine,
   RiCalendarCheckLine,
+  RiShieldCheckLine,
+  RiLightbulbFlashLine,
 } from "react-icons/ri";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useFocusCompetition } from "../context/focus-competition-context";
 import { useToast } from "../context/toast-context";
 import {
   INDIAN_STATES,
+  MONTHLY_PRIZES,
   TOTAL_MONTHLY_POOL,
+  COMPETITION_RULES,
+  COMPETITION_SUGGESTIONS,
   buildCountryLeaderboard,
 } from "../utils/focusLeaderboard";
 import { getLocalDateString } from "../utils/dateUtils";
@@ -45,6 +50,7 @@ function LeaderboardModal({ isOpen, onClose }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("score");
   const [customMinutes, setCustomMinutes] = useState(30);
+  const [activeTab, setActiveTab] = useState("standings");
 
   const leaderboard = useMemo(
     () =>
@@ -156,6 +162,34 @@ function LeaderboardModal({ isOpen, onClose }) {
           </div>
 
           <div className="modal-body p-4 pt-2">
+            {/* Navigation Tabs */}
+            <ul className="nav nav-pills nav-fill gap-2 mb-3 bg-body-tertiary p-1 rounded-3">
+              <li className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-link py-1 small fw-semibold ${
+                    activeTab === "standings" ? "active" : "text-muted"
+                  }`}
+                  onClick={() => setActiveTab("standings")}
+                >
+                  National Standings & Podium
+                </button>
+              </li>
+              <li className="nav-item">
+                <button
+                  type="button"
+                  className={`nav-link py-1 small fw-semibold ${
+                    activeTab === "rules" ? "active" : "text-muted"
+                  }`}
+                  onClick={() => setActiveTab("rules")}
+                >
+                  Rules, Rewards & Ideas
+                </button>
+              </li>
+            </ul>
+
+            {activeTab === "standings" ? (
+              <>
             {/* Top 3 Monthly Prize Podium */}
             <div className="row g-3 mb-4">
               {podium.map((entry, idx) => {
@@ -560,6 +594,63 @@ function LeaderboardModal({ isOpen, onClose }) {
                 </tbody>
               </table>
             </div>
+              </>
+            ) : (
+              <div className="d-flex flex-column gap-3">
+                <div className="card border bg-body-tertiary p-3">
+                  <h6 className="fw-bold mb-2 d-flex align-items-center gap-2">
+                    <RiTrophyLine size={18} className="text-warning" />
+                    Monthly Cash Prize Breakdown
+                  </h6>
+                  <div className="row g-2">
+                    {MONTHLY_PRIZES.map((prize) => (
+                      <div key={prize.rank} className="col-sm-4">
+                        <div className="p-2 rounded bg-body border text-center">
+                          <div className="small text-muted">{prize.label}</div>
+                          <div className="fs-5 fw-bold text-success">
+                            {prize.currency}{prize.amount.toLocaleString("en-IN")}
+                          </div>
+                          <div className="text-muted" style={{ fontSize: "0.72rem" }}>
+                            {prize.badge}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="card border bg-body-tertiary p-3">
+                  <h6 className="fw-bold mb-2 d-flex align-items-center gap-2">
+                    <RiShieldCheckLine size={18} className="text-primary" />
+                    Fair-Play & Consistency Rules
+                  </h6>
+                  <ul className="mb-0 small text-secondary d-flex flex-column gap-1 ps-3">
+                    {COMPETITION_RULES.map((rule) => (
+                      <li key={rule}>{rule}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="card border bg-body-tertiary p-3">
+                  <h6 className="fw-bold mb-2 d-flex align-items-center gap-2">
+                    <RiLightbulbFlashLine size={18} className="text-warning" />
+                    Suggested Live Competition Upgrades
+                  </h6>
+                  <div className="row g-2">
+                    {COMPETITION_SUGGESTIONS.map((item) => (
+                      <div key={item.title} className="col-md-6">
+                        <div className="p-2 rounded bg-body border h-100">
+                          <div className="fw-semibold small text-body mb-1">{item.title}</div>
+                          <div className="text-muted" style={{ fontSize: "0.75rem" }}>
+                            {item.description}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="modal-footer border-0 pt-0">
