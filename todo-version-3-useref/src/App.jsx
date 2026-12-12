@@ -13,6 +13,7 @@ import BulkActionBar from "./component/BulkActionBar";
 import TrashView from "./component/TrashView";
 import CommandPaletteModal from "./component/CommandPaletteModal";
 import KeyboardShortcutsModal from "./component/KeyboardShortcutsModal";
+import LeaderboardModal from "./component/LeaderboardModal";
 import { TodoItemsContextProvider } from "./store/todo-items-store";
 import { useTodo } from "./store/todo-context";
 import { TASK_STATUS } from "./models/todo";
@@ -22,6 +23,7 @@ import { ThemeProvider } from "./context/ThemeContext";
 import { useTheme } from "./context/theme-context";
 import { FocusMusicProvider } from "./context/FocusMusicContext";
 import { useFocusMusic } from "./context/focus-music-context";
+import { FocusCompetitionProvider } from "./context/FocusCompetitionContext";
 import "./App.css";
 
 const FILTER_STORAGE_KEY = "todo_filter_pref_v1";
@@ -63,6 +65,7 @@ function AppContent() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -271,6 +274,7 @@ function AppContent() {
     <div className={`todo-container container py-4 ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
       <Header
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
         focusTask={focusTask}
         activeCount={counts.active}
       />
@@ -378,6 +382,10 @@ function AppContent() {
         isOpen={isShortcutsOpen}
         onClose={() => setIsShortcutsOpen(false)}
       />
+      <LeaderboardModal
+        isOpen={isLeaderboardOpen}
+        onClose={() => setIsLeaderboardOpen(false)}
+      />
     </div>
   );
 }
@@ -387,9 +395,11 @@ function App() {
     <ThemeProvider>
       <ToastProvider>
         <FocusMusicProvider>
-          <TodoItemsContextProvider>
-            <AppContent />
-          </TodoItemsContextProvider>
+          <FocusCompetitionProvider>
+            <TodoItemsContextProvider>
+              <AppContent />
+            </TodoItemsContextProvider>
+          </FocusCompetitionProvider>
         </FocusMusicProvider>
       </ToastProvider>
     </ThemeProvider>

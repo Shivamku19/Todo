@@ -6,18 +6,22 @@ import {
   RiVolumeMuteLine,
   RiSearchLine,
   RiTimerLine,
+  RiTrophyLine,
 } from "react-icons/ri";
 import { useTheme } from "../context/theme-context";
+import { useFocusCompetition } from "../context/focus-competition-context";
 import { isSoundEnabled, setSoundEnabled } from "../utils/soundEffects";
 import PomodoroModal from "./PomodoroModal";
 import FocusMusicPlayer from "./FocusMusicPlayer";
 
 function Header({
   onOpenCommandPalette,
+  onOpenLeaderboard,
   focusTask = null,
   activeCount = 0,
 }) {
   const { theme, toggleTheme } = useTheme();
+  const { userRank } = useFocusCompetition();
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
 
@@ -40,6 +44,22 @@ function Header({
         </div>
         <div className="d-flex align-items-center gap-1">
           <FocusMusicPlayer />
+          {onOpenLeaderboard && (
+            <button
+              type="button"
+              className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill header-icon-btn btn-link text-decoration-none text-secondary"
+              onClick={onOpenLeaderboard}
+              title="National Focus Consistency Leaderboard (Top 3 win ₹1,500 / ₹1,000 / ₹500)"
+              aria-label="Open National Focus Leaderboard"
+            >
+              <RiTrophyLine size={17} className="text-warning" />
+              {userRank > 0 && (
+                <span className="d-none d-sm-inline small fw-semibold text-body">
+                  #{userRank}
+                </span>
+              )}
+            </button>
+          )}
           {focusTask && (
             <button
               type="button"
