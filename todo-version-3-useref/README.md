@@ -12,7 +12,9 @@ A responsive, feature-rich Todo and task productivity application built with **R
 - **🗑️ Soft-Delete Trash & Restore:** Deleted tasks move to a dedicated Trash tab where items can be restored or permanently removed.
 - **⚡ Fast Task Creation (`useRef`):** Uncontrolled form inputs leveraging React's `useRef` to eliminate unnecessary re-renders while typing.
 - **⭐ Star & Pin to Top:** Star critical tasks to pin them to the top of your list with visual gold accent highlighting.
-- **🍅 Integrated Pomodoro Focus Timer:** Built-in Pomodoro timer (25m Focus, 5m Short Break, 15m Long Break) tracking completed focus sessions on each task.
+- **🍅 Integrated Pomodoro Focus Timer:** Built-in Pomodoro timer (25m Focus, 5m Short Break, 15m Long Break) tracking completed focus sessions on each task, with auto-play Focus Music option and leaderboard logging.
+- **🎧 Focus Music Studio & Ambient Mixer:** 8 offline Web Audio soundscapes (`Warm Lo-Fi`, `Soft Rain`, `Ocean Waves`, `Deep Focus`, `Forest Breeze`, `Crackling Hearth`, `Night Crickets`, `Alpha Study Waves`), dual-layer ambient mixing, and auto-stop sleep timer.
+- **🏆 National Focus Consistency League:** Compete across India on consistent daily focus hours with a monthly Top 3 prize podium (**₹1,500 / ₹1,000 / ₹500**), live national rank & state filters, 30-day heatmap, and fair-play rules.
 - **📊 Productivity Insights & Analytics:** Dedicated metrics dashboard tracking task completion rates, priority distribution, focus hours, and health alerts.
 - **🔄 Quick Task Duplication:** 1-click clone todos with all their subtasks, tags, and metadata preserved.
 - **↕️ Manual Task Reordering:** Move tasks up and down with dedicated controls and persistent custom ordering.
@@ -53,6 +55,8 @@ A responsive, feature-rich Todo and task productivity application built with **R
 | <kbd>Ctrl+K</kbd> | Open quick Command Palette |
 | <kbd>N</kbd> | Focus task title input |
 | <kbd>/</kbd> | Focus search bar |
+| <kbd>M</kbd> | Play / Pause Focus Music |
+| <kbd>L</kbd> | Open National Focus Leaderboard |
 | <kbd>?</kbd> | Toggle keyboard shortcuts modal |
 | <kbd>Esc</kbd> | Close dialogs / Clear focus |
 | <kbd>Enter</kbd> | Save inline task edit or add task |

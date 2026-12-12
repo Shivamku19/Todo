@@ -17,7 +17,9 @@ A responsive, feature-rich Todo and task productivity application built with **R
 - **⭐ Star & Pin to Top:** Star critical tasks to pin them to the top of your list with visual gold accent highlighting.
 - **📋 Subtask Checklists:** Break down tasks into subtasks with progress tracking bar, item completion toggles, and inline subtask management.
 - **✏️ Full Inline Editing:** Edit task title, due date, due time, priority, category, repeat frequency, tags, and notes directly on any task card.
-- **🍅 Integrated Pomodoro Focus Timer:** Built-in Pomodoro timer (25m Focus, 5m Short Break, 15m Long Break) tracking completed focus sessions on each task.
+- **🍅 Integrated Pomodoro Focus Timer:** Built-in Pomodoro timer (25m Focus, 5m Short Break, 15m Long Break) tracking completed focus sessions on each task, with auto-play Focus Music option and automatic leaderboard logging.
+- **🎧 Focus Music Studio & Dual-Layer Soundscape Mixer:** Synthesized Web Audio API player with 8 ambient tracks across `Music`, `Nature`, and `Brainwaves` categories (`Warm Lo-Fi`, `Soft Rain`, `Ocean Waves`, `Deep Focus`, `Forest Breeze`, `Crackling Hearth`, `Night Crickets`, `Alpha Study Waves`), dual-layer ambient mixing, and auto-stop sleep timer (`15m`/`30m`/`60m`).
+- **🏆 National Focus Consistency League & Monthly Leaderboard:** Compete across India on consistent daily focus hours with a monthly prize podium (**1st: ₹1,500**, **2nd: ₹1,000**, **3rd: ₹500**), live national rank & percentile standing, state filtering, 30-day consistency heatmap, and fair-play rules.
 - **📊 Productivity Insights & Analytics:** Dedicated metrics dashboard tracking task completion rates, active vs. completed counts, priority distribution, focus hours, and health alerts.
 - **🔄 Quick Task Duplication:** 1-click clone todos with all their subtasks, tags, and metadata preserved.
 - **↕️ Drag-and-Drop & Manual Reordering:** Reorder tasks via HTML5 drag-and-drop handles or up/down controls in Default/Custom Order mode.
@@ -67,11 +69,13 @@ todo-version-3-useref/
 │   │   ├── ConfirmModal.jsx            # Reusable confirmation modal for deletions & clears
 │   │   ├── DataBackupModal.jsx         # JSON backup/restore & CSV export manager
 │   │   ├── ErrorBoundary.jsx           # React error boundary for runtime errors
-│   │   ├── header.jsx                  # Header with title, quick focus, command palette & theme toggle
+│   │   ├── FocusMusicPlayer.jsx        # Header Focus Music studio with mixer & sleep timer
+│   │   ├── header.jsx                  # Header with title, music player, leaderboard rank & theme toggle
 │   │   ├── HighlightText.jsx           # Search keyword highlighter
 │   │   ├── item1.jsx                   # Task input form (useRef, date/time, priority, recurrence, tags)
 │   │   ├── KanbanBoard.jsx             # Drag-and-drop Kanban workflow board
 │   │   ├── KeyboardShortcutsModal.jsx  # Keyboard shortcuts cheatsheet guide
+│   │   ├── LeaderboardModal.jsx        # National Focus Consistency League & monthly prize podium
 │   │   ├── PomodoroModal.jsx           # Integrated Pomodoro focus timer with session tracking
 │   │   ├── ProductivityStatsModal.jsx  # Productivity insights and analytics dashboard
 │   │   ├── SearchBar.jsx               # Instant search input
@@ -84,6 +88,10 @@ todo-version-3-useref/
 │   │   ├── welcomemess.jsx             # Contextual empty & celebratory states
 │   │   └── welcomemess.module.css      # Styling & animations for celebrations
 │   ├── context/
+│   │   ├── focus-competition-context.js # FocusCompetitionContext & useFocusCompetition hook
+│   │   ├── FocusCompetitionContext.jsx  # Focus streak, profile & national standing provider
+│   │   ├── focus-music-context.js      # FocusMusicContext & useFocusMusic hook
+│   │   ├── FocusMusicContext.jsx       # Focus soundscape mixer & sleep timer provider
 │   │   ├── theme-context.js            # ThemeContext & useTheme hook
 │   │   ├── ThemeContext.jsx            # Dark/Light mode provider
 │   │   ├── toast-context.js            # ToastContext & useToast hook
@@ -101,13 +109,16 @@ todo-version-3-useref/
 │   ├── utils/
 │   │   ├── dateUtils.js                # Local timezone date/time & recurrence calculations
 │   │   ├── exportUtils.js              # RFC 4180 CSV exporter
+│   │   ├── focusLeaderboard.js         # Consistency scoring, streaks & national ranking engine
+│   │   ├── focusMusic.js               # Web Audio API ambient soundscape & mixer engine
 │   │   └── soundEffects.js             # Web Audio API synthesized sound generator
 │   ├── App.css                         # Application theme, dark mode, print styles & component styling
 │   ├── App.jsx                         # Main layout, filter/sort orchestrator & shortcuts
 │   └── main.jsx                        # Vite React mount entry
 ├── tests/
+│   ├── leaderboard.test.js             # Unit tests for consistency scoring & national leaderboard
 │   ├── todo.test.js                    # Unit tests for task model & todoReducer
-│   └── utils.test.js                   # Unit tests for dateUtils & CSV exportUtils
+│   └── utils.test.js                   # Unit tests for dateUtils, exportUtils & focusMusic
 ├── package.json
 └── vite.config.js
 ```
@@ -121,6 +132,8 @@ todo-version-3-useref/
 | <kbd>Ctrl+K</kbd> | Open quick Command Palette |
 | <kbd>N</kbd> | Focus task title input |
 | <kbd>/</kbd> | Focus search bar |
+| <kbd>M</kbd> | Play / Pause Focus Music |
+| <kbd>L</kbd> | Open National Focus Leaderboard |
 | <kbd>?</kbd> | Toggle keyboard shortcuts modal |
 | <kbd>Esc</kbd> | Close active modal / Clear focus |
 | <kbd>Enter</kbd> | Save inline task edit or add task |
