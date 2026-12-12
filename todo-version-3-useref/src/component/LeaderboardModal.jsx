@@ -8,6 +8,9 @@ import {
   RiEditLine,
   RiTimeLine,
   RiCheckLine,
+  RiSearchLine,
+  RiAddCircleLine,
+  RiCalendarCheckLine,
 } from "react-icons/ri";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useFocusCompetition } from "../context/focus-competition-context";
@@ -17,14 +20,18 @@ import {
   TOTAL_MONTHLY_POOL,
   buildCountryLeaderboard,
 } from "../utils/focusLeaderboard";
+import { getLocalDateString } from "../utils/dateUtils";
 
 function LeaderboardModal({ isOpen, onClose }) {
   useEscapeKey(isOpen, onClose);
 
   const {
+    focusHistory,
     profile,
     userStats,
     monthCountdown,
+    heatmapDays,
+    logFocusMinutes,
     updateProfile,
   } = useFocusCompetition();
   const { showToast } = useToast();
@@ -34,27 +41,46 @@ function LeaderboardModal({ isOpen, onClose }) {
   const [draftCity, setDraftCity] = useState(profile.city || "Mumbai");
   const [draftState, setDraftState] = useState(profile.state || INDIAN_STATES[0]);
   const [draftGoal, setDraftGoal] = useState(profile.dailyGoalHours || 2);
+  const [stateFilter, setStateFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("score");
+  const [customMinutes, setCustomMinutes] = useState(30);
 
   const leaderboard = useMemo(
     () =>
       buildCountryLeaderboard({
         userProfile: profile,
         userStats,
-        sortBy: "score",
+        sortBy,
+        stateFilter,
+        searchQuery,
       }),
-    [profile, userStats]
+    [profile, userStats, sortBy, stateFilter, searchQuery]
   );
 
   if (!isOpen) return null;
 
   const {
     podium,
+    filteredEntries,
     currentUserEntry,
     totalParticipants,
     percentile,
     hoursToTop3,
     scoreToTop3,
   } = leaderboard;
+
+  const todayMinutes = Number(focusHistory[getLocalDateString()]) || 0;
+  const dailyGoalMinutes = Math.round((profile.dailyGoalHours || 2) * 60);
+  const todayGoalPct = Math.min(100, Math.round((todayMinutes / dailyGoalMinutes) * 100));
+
+  const handleQuickLog = (mins) => {
+    const safeMins = Math.max(5, Math.min(240, Math.round(Number(mins) || 25)));
+    logFocusMinutes(safeMins);
+    if (showToast) {
+      showToast(`Logged +${safeMins}m focus session to your national standing!`, "success");
+    }
+  };
 
   const handleOpenEdit = () => {
     setDraftName(profile.displayName || "You");
@@ -306,6 +332,233 @@ function LeaderboardModal({ isOpen, onClose }) {
                   </div>
                 </form>
               )}
+            </div>
+
+            {/* Quick Focus Check-In & Monthly Consistency Heatmap */}
+            <div className="row g-3 mb-4">
+              <div className="col-lg-5">
+                <div className="card border p-3 h-100">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <span className="fw-semibold small d-flex align-items-center gap-1">
+                      <RiAddCircleLine size={16} className="text-primary" />
+                      Today&apos;s Focus Check-In
+                    </span>
+                    <span className="small text-muted">
+                      {todayMinutes}m / {dailyGoalMinutes}m ({todayGoalPct}%)
+                    </span>
+                  </div>
+                  <div className="progress mb-3" style={{ height: "6px" }}>
+                    <div
+                      className="progress-bar bg-success"
+                      style={{ width: `${todayGoalPct}%` }}
+                    />
+                  </div>
+                  <div className="d-flex flex-wrap gap-1 align-items-center">
+                    {[25, 45, 60].map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        className="btn btn-sm btn-outline-primary rounded-pill px-2 py-1"
+                        onClick={() => handleQuickLog(mins)}
+                      >
+                        +{mins}m
+                      </button>
+                    ))}
+                    <div className="input-group input-group-sm ms-auto" style={{ width: "130px" }}>
+                      <input
+                        type="number"
+                        className="form-control"
+                        min="5"
+                        max="240"
+                        step="5"
+                        value={customMinutes}
+                        onChange={(e) => setCustomMinutes(e.target.value)}
+                        aria-label="Custom focus minutes"
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={() => handleQuickLog(customMinutes)}
+                      >
+                        Log
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="col-lg-7">
+                <div className="card border p-3 h-100">
+                  <div className="d-flex justify-content-between align-items-center mb-2">
+                    <span className="fw-semibold small d-flex align-items-center gap-1">
+                      <RiCalendarCheckLine size={16} className="text-success" />
+                      Monthly Consistency Strip (30m+ = Active Day)
+                    </span>
+                    <span className="small text-muted">
+                      {userStats.activeDays}/{monthCountdown.currentDayOfMonth} days active
+                    </span>
+                  </div>
+                  <div className="d-flex flex-wrap gap-1">
+                    {heatmapDays.map((dayObj) => {
+                      let cellClass = "heatmap-cell-inactive";
+                      if (dayObj.isFuture) {
+                        cellClass = "heatmap-cell-future";
+                      } else if (dayObj.minutes >= dailyGoalMinutes) {
+                        cellClass = "heatmap-cell-goal";
+                      } else if (dayObj.isActive) {
+                        cellClass = "heatmap-cell-active";
+                      }
+                      return (
+                        <div
+                          key={dayObj.dateStr}
+                          className={`heatmap-day-cell ${cellClass} ${
+                            dayObj.isToday ? "heatmap-cell-today" : ""
+                          }`}
+                          title={`${dayObj.dateStr}: ${dayObj.minutes}m (${dayObj.hours}h)`}
+                        >
+                          {dayObj.day}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Country-Wide Rankings Filter & Table */}
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <div className="btn-group btn-group-sm" role="group" aria-label="Scope filter">
+                  <button
+                    type="button"
+                    className={`btn ${stateFilter === "ALL" ? "btn-primary" : "btn-outline-secondary"}`}
+                    onClick={() => setStateFilter("ALL")}
+                  >
+                    All Country
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${
+                      stateFilter === profile.state ? "btn-primary" : "btn-outline-secondary"
+                    }`}
+                    onClick={() => setStateFilter(profile.state)}
+                  >
+                    My State ({profile.state})
+                  </button>
+                </div>
+
+                <select
+                  className="form-select form-select-sm"
+                  style={{ width: "auto" }}
+                  value={stateFilter}
+                  onChange={(e) => setStateFilter(e.target.value)}
+                  aria-label="Filter by state"
+                >
+                  <option value="ALL">All States</option>
+                  {INDIAN_STATES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="d-flex align-items-center gap-2 flex-wrap">
+                <div className="input-group input-group-sm" style={{ width: "200px" }}>
+                  <span className="input-group-text bg-transparent">
+                    <RiSearchLine size={14} />
+                  </span>
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Search name or city..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    aria-label="Search competitors"
+                  />
+                </div>
+
+                <select
+                  className="form-select form-select-sm"
+                  style={{ width: "auto" }}
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  aria-label="Sort leaderboard"
+                >
+                  <option value="score">Sort: Consistency Score</option>
+                  <option value="hours">Sort: Total Hours</option>
+                  <option value="streak">Sort: Longest Streak</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="table-responsive border rounded-3">
+              <table className="table table-hover align-middle mb-0 small">
+                <thead className="table-light">
+                  <tr>
+                    <th style={{ width: "70px" }}>Rank</th>
+                    <th>Competitor</th>
+                    <th>State</th>
+                    <th className="text-end">Hours</th>
+                    <th className="text-end">Active Days</th>
+                    <th className="text-end">Streak</th>
+                    <th className="text-end">Score</th>
+                    <th className="text-end">Month Prize</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredEntries.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="text-center text-muted py-4">
+                        No competitors found for the selected filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredEntries.map((entry) => (
+                      <tr
+                        key={entry.id}
+                        className={entry.isCurrentUser ? "table-primary fw-semibold" : ""}
+                      >
+                        <td>
+                          <span className="fw-bold">
+                            {entry.rank === 1 && "🥇 "}
+                            {entry.rank === 2 && "🥈 "}
+                            {entry.rank === 3 && "🥉 "}
+                            #{entry.rank}
+                          </span>
+                        </td>
+                        <td>
+                          <div className="d-flex align-items-center gap-2">
+                            <span>{entry.name}</span>
+                            {entry.isCurrentUser && (
+                              <span className="badge bg-primary" style={{ fontSize: "0.62rem" }}>
+                                YOU
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-muted" style={{ fontSize: "0.7rem" }}>
+                            {entry.city}
+                          </div>
+                        </td>
+                        <td>{entry.state}</td>
+                        <td className="text-end">{entry.monthlyHours}h</td>
+                        <td className="text-end">{entry.activeDays}d</td>
+                        <td className="text-end">{entry.longestMonthStreak}d</td>
+                        <td className="text-end fw-bold text-primary">{entry.consistencyScore}</td>
+                        <td className="text-end">
+                          {entry.prize ? (
+                            <span className="badge bg-success-subtle text-success-emphasis border border-success-subtle">
+                              ₹{entry.prize.amount.toLocaleString("en-IN")}
+                            </span>
+                          ) : (
+                            <span className="text-muted">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
 
