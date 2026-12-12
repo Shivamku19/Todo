@@ -19,13 +19,16 @@ const MODES = {
   LONG_BREAK: { label: "Long Break", duration: 15 * 60, color: "info" },
 };
 
-function PomodoroModal({ isOpen, onClose, task }) {
+function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
   const { incrementPomodoro } = useTodo();
   const { showToast } = useToast();
   const {
     isPlaying: isMusicPlaying,
     trackId,
     tracks,
+    autoPlayWithPomodoro,
+    setAutoPlayWithPomodoro,
+    startMusic,
     togglePlay: toggleMusic,
     selectTrack,
   } = useFocusMusic();
@@ -73,10 +76,20 @@ function PomodoroModal({ isOpen, onClose, task }) {
     } else if (isRunning && timeLeft === 0) {
       setIsRunning(false);
       playTimerAlarmSound();
-      if (modeKey === "WORK" && task) {
-        if (incrementPomodoro) incrementPomodoro(task.id);
+      if (modeKey === "WORK") {
+        const completedMinutes = Math.max(1, Math.round(totalDuration / 60));
+        if (task && incrementPomodoro) incrementPomodoro(task.id);
+        if (onFocusSessionComplete) {
+          onFocusSessionComplete(completedMinutes, task);
+        }
         if (showToast) {
-          showToast(`🎉 Focus session completed for "${task.name}"! Great work!`, "success", 4000);
+          showToast(
+            task
+              ? `🎉 Focus session (${completedMinutes}m) completed for "${task.name}"!`
+              : `🎉 Focus session (${completedMinutes}m) completed!`,
+            "success",
+            4000
+          );
         }
       } else {
         if (showToast) {
@@ -88,7 +101,7 @@ function PomodoroModal({ isOpen, onClose, task }) {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [isRunning, timeLeft, modeKey, task, incrementPomodoro, showToast]);
+  }, [isRunning, timeLeft, modeKey, task, totalDuration, incrementPomodoro, onFocusSessionComplete, showToast]);
 
   if (!isOpen) return null;
 
@@ -189,7 +202,13 @@ function PomodoroModal({ isOpen, onClose, task }) {
               <button
                 type="button"
                 className={`btn btn-lg ${isRunning ? "btn-warning" : "btn-primary"} px-4 d-inline-flex align-items-center gap-2 rounded-pill`}
-                onClick={() => setIsRunning(!isRunning)}
+                onClick={() => {
+                  const nextRunning = !isRunning;
+                  setIsRunning(nextRunning);
+                  if (nextRunning && modeKey === "WORK" && autoPlayWithPomodoro && !isMusicPlaying) {
+                    startMusic();
+                  }
+                }}
               >
                 {isRunning ? (
                   <>
@@ -226,34 +245,48 @@ function PomodoroModal({ isOpen, onClose, task }) {
             </div>
 
             {/* Focus Music Strip */}
-            <div className="mt-4 pt-3 border-top d-flex align-items-center justify-content-between gap-2">
-              <div className="d-flex align-items-center gap-2 text-muted small">
-                <RiHeadphoneLine size={16} className={isMusicPlaying ? "text-primary" : ""} />
-                <span>Focus Music</span>
+            <div className="mt-4 pt-3 border-top">
+              <div className="d-flex align-items-center justify-content-between gap-2">
+                <div className="d-flex align-items-center gap-2 text-muted small">
+                  <RiHeadphoneLine size={16} className={isMusicPlaying ? "text-primary" : ""} />
+                  <span>Focus Music</span>
+                </div>
+                <div className="d-flex align-items-center gap-2">
+                  <select
+                    className="form-select form-select-sm border-0 bg-body-tertiary"
+                    style={{ width: "auto" }}
+                    value={trackId}
+                    onChange={(e) => selectTrack(e.target.value)}
+                    aria-label="Focus music soundscape"
+                  >
+                    {tracks.map((track) => (
+                      <option key={track.id} value={track.id}>
+                        {track.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className={`btn btn-sm rounded-pill px-3 ${
+                      isMusicPlaying ? "btn-primary" : "btn-outline-secondary"
+                    }`}
+                    onClick={toggleMusic}
+                  >
+                    {isMusicPlaying ? "Pause" : "Play"}
+                  </button>
+                </div>
               </div>
-              <div className="d-flex align-items-center gap-2">
-                <select
-                  className="form-select form-select-sm border-0 bg-body-tertiary"
-                  style={{ width: "auto" }}
-                  value={trackId}
-                  onChange={(e) => selectTrack(e.target.value)}
-                  aria-label="Focus music soundscape"
-                >
-                  {tracks.map((track) => (
-                    <option key={track.id} value={track.id}>
-                      {track.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  className={`btn btn-sm rounded-pill px-3 ${
-                    isMusicPlaying ? "btn-primary" : "btn-outline-secondary"
-                  }`}
-                  onClick={toggleMusic}
-                >
-                  {isMusicPlaying ? "Pause" : "Play"}
-                </button>
+              <div className="form-check form-switch text-start mt-2 mb-0 d-flex align-items-center gap-2">
+                <input
+                  id="pomodoro-autoplay-music"
+                  className="form-check-input ms-0"
+                  type="checkbox"
+                  checked={autoPlayWithPomodoro}
+                  onChange={(e) => setAutoPlayWithPomodoro(e.target.checked)}
+                />
+                <label className="form-check-label small text-muted" htmlFor="pomodoro-autoplay-music">
+                  Auto-play Focus Music when starting a Work session
+                </label>
               </div>
             </div>
           </div>

@@ -64,6 +64,7 @@ const STORAGE_VOLUME_KEY = 'todo_focus_music_volume';
 const STORAGE_LAYER_TRACK_KEY = 'todo_focus_music_layer_track';
 const STORAGE_LAYER_ENABLED_KEY = 'todo_focus_music_layer_enabled';
 const STORAGE_LAYER_VOLUME_KEY = 'todo_focus_music_layer_volume';
+const STORAGE_AUTOPLAY_POMODORO_KEY = 'todo_focus_music_autoplay_pomodoro';
 const DEFAULT_TRACK_ID = 'lofi';
 const DEFAULT_LAYER_TRACK_ID = 'rain';
 const DEFAULT_VOLUME = 0.45;
@@ -160,6 +161,22 @@ export function getSavedLayerVolume() {
 export function saveLayerVolume(volume) {
   try {
     localStorage.setItem(STORAGE_LAYER_VOLUME_KEY, String(clampVolume(volume)));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getSavedAutoPlayPomodoro() {
+  try {
+    return localStorage.getItem(STORAGE_AUTOPLAY_POMODORO_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveAutoPlayPomodoro(enabled) {
+  try {
+    localStorage.setItem(STORAGE_AUTOPLAY_POMODORO_KEY, String(Boolean(enabled)));
   } catch {
     // ignore storage errors
   }

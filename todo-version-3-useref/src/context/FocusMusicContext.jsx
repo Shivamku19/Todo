@@ -14,6 +14,8 @@ import {
   saveLayerEnabled,
   getSavedLayerVolume,
   saveLayerVolume,
+  getSavedAutoPlayPomodoro,
+  saveAutoPlayPomodoro,
   clampVolume,
   isValidTrackId,
 } from '../utils/focusMusic';
@@ -25,6 +27,9 @@ export function FocusMusicProvider({ children }) {
   const [layerTrackId, setLayerTrackId] = useState(() => getSavedLayerTrack());
   const [isLayerEnabled, setIsLayerEnabled] = useState(() => getSavedLayerEnabled());
   const [layerVolume, setLayerVolumeState] = useState(() => getSavedLayerVolume());
+  const [autoPlayWithPomodoro, setAutoPlayWithPomodoroState] = useState(() =>
+    getSavedAutoPlayPomodoro()
+  );
   const [sleepTimerMinutes, setSleepTimerMinutes] = useState(0);
   const [sleepRemainingSeconds, setSleepRemainingSeconds] = useState(0);
 
@@ -159,6 +164,12 @@ export function FocusMusicProvider({ children }) {
     [isPlaying, startMusic]
   );
 
+  const setAutoPlayWithPomodoro = useCallback((enabled) => {
+    const nextVal = Boolean(enabled);
+    setAutoPlayWithPomodoroState(nextVal);
+    saveAutoPlayPomodoro(nextVal);
+  }, []);
+
   const currentTrack = FOCUS_TRACKS.find((t) => t.id === trackId) || FOCUS_TRACKS[0];
   const layerTracks = FOCUS_TRACKS.filter((t) => AMBIENT_LAYER_IDS.includes(t.id));
 
@@ -174,6 +185,7 @@ export function FocusMusicProvider({ children }) {
         layerTrackId,
         isLayerEnabled,
         layerVolume,
+        autoPlayWithPomodoro,
         sleepTimerMinutes,
         sleepRemainingSeconds,
         togglePlay,
@@ -185,6 +197,7 @@ export function FocusMusicProvider({ children }) {
         toggleLayer,
         selectLayerTrack,
         setLayerVolume,
+        setAutoPlayWithPomodoro,
         setSleepTimer,
       }}
     >
