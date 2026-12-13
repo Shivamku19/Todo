@@ -8,53 +8,97 @@ export const FOCUS_TRACK_CATEGORIES = ['All', 'Music', 'Nature', 'Brainwaves'];
 export const FOCUS_TRACKS = [
   {
     id: 'lofi',
-    name: 'Warm Lo-Fi',
-    subtitle: 'Soft ambient chords',
+    name: 'Warm Lo-Fi Beat',
+    subtitle: '75 BPM chillhop Rhodes & soft drums',
     category: 'Music',
+    vibe: 'Chillhop',
+    tempoLabel: '75 BPM',
+  },
+  {
+    id: 'piano',
+    name: 'Felt Piano Reverie',
+    subtitle: 'Tender arpeggiated piano in C major',
+    category: 'Music',
+    vibe: 'Acoustic',
+    tempoLabel: '64 BPM',
+  },
+  {
+    id: 'kalimba',
+    name: 'Zen Kalimba',
+    subtitle: 'Plucked wooden thumb-piano groove',
+    category: 'Music',
+    vibe: 'Organic',
+    tempoLabel: '84 BPM',
+  },
+  {
+    id: 'synth',
+    name: 'Midnight Synth Pad',
+    subtitle: 'Lush analog Juno-style space chords',
+    category: 'Music',
+    vibe: 'Ambient',
+    tempoLabel: '58 BPM',
   },
   {
     id: 'rain',
-    name: 'Soft Rain',
-    subtitle: 'Steady rainfall',
+    name: 'Monsoon Rain & Thunder',
+    subtitle: 'Crisp raindrops & distant thunder',
     category: 'Nature',
+    vibe: 'Crisp Water',
+    tempoLabel: 'Natural',
   },
   {
     id: 'ocean',
-    name: 'Ocean Waves',
-    subtitle: 'Calm rhythmic surf',
+    name: 'Coastal Ocean Surf',
+    subtitle: 'Cresting waves & frothy shore wash',
     category: 'Nature',
+    vibe: 'Tidal Swell',
+    tempoLabel: '7s Cycle',
   },
   {
     id: 'focus',
-    name: 'Deep Focus',
-    subtitle: 'Warm harmonic drone',
+    name: 'Deep Focus Harp',
+    subtitle: 'Plucked D-Dorian study arpeggios',
     category: 'Brainwaves',
+    vibe: 'Flow State',
+    tempoLabel: '70 BPM',
   },
   {
     id: 'breeze',
-    name: 'Forest Breeze',
-    subtitle: 'Soft wind & chimes',
+    name: 'Forest Breeze & Birds',
+    subtitle: 'Woodland wind, chimes & birdcalls',
     category: 'Nature',
+    vibe: 'Woodland',
+    tempoLabel: 'Natural',
   },
   {
     id: 'fireplace',
     name: 'Crackling Hearth',
-    subtitle: 'Warm fire & embers',
+    subtitle: 'Sharp wood pops & warm campfire',
     category: 'Nature',
+    vibe: 'Cozy Fire',
+    tempoLabel: 'Natural',
   },
   {
     id: 'night',
     name: 'Night Crickets',
-    subtitle: 'Calm evening meadow',
+    subtitle: 'Twin cricket chorus & meadow frogs',
     category: 'Nature',
+    vibe: 'Nocturnal',
+    tempoLabel: 'Natural',
   },
   {
     id: 'alpha',
     name: 'Alpha Study Waves',
-    subtitle: '10Hz rhythmic focus pulse',
+    subtitle: '10Hz isochronic & stereo binaural pulse',
     category: 'Brainwaves',
+    vibe: '10Hz Alpha',
+    tempoLabel: '10 Hz',
   },
 ];
+
+export function getFocusTrackById(trackId) {
+  return FOCUS_TRACKS.find((t) => t.id === trackId) || FOCUS_TRACKS[0];
+}
 
 export const AMBIENT_LAYER_IDS = ['rain', 'ocean', 'breeze', 'fireplace', 'night'];
 export const SLEEP_TIMER_OPTIONS = [0, 15, 30, 60];
@@ -268,6 +312,9 @@ class FocusMusicEngine {
 
     const builders = {
       lofi: () => this._buildLofiPad(ctx, masterGain, disposables, intervals, session),
+      piano: () => this._buildLofiPad(ctx, masterGain, disposables, intervals, session),
+      kalimba: () => this._buildForestBreeze(ctx, masterGain, disposables, intervals, session),
+      synth: () => this._buildDeepFocus(ctx, masterGain, disposables),
       rain: () => this._buildRain(ctx, masterGain, disposables),
       ocean: () => this._buildOcean(ctx, masterGain, disposables),
       focus: () => this._buildDeepFocus(ctx, masterGain, disposables),
