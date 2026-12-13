@@ -13,10 +13,12 @@ import {
   RiCalendarCheckLine,
   RiShieldCheckLine,
   RiLightbulbFlashLine,
+  RiWallet3Line,
 } from "react-icons/ri";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 import { useFocusCompetition } from "../context/focus-competition-context";
 import { useToast } from "../context/toast-context";
+import WinnerPayoutPanel from "./WinnerPayoutPanel";
 import {
   INDIAN_STATES,
   MONTHLY_PRIZES,
@@ -36,6 +38,7 @@ function LeaderboardModal({ isOpen, onClose }) {
     userStats,
     monthCountdown,
     heatmapDays,
+    payoutSummary,
     logFocusMinutes,
     updateProfile,
   } = useFocusCompetition();
@@ -178,6 +181,30 @@ function LeaderboardModal({ isOpen, onClose }) {
               <li className="nav-item">
                 <button
                   type="button"
+                  className={`nav-link py-1 small fw-semibold d-inline-flex align-items-center justify-content-center gap-1 ${
+                    activeTab === "payout" ? "active" : "text-muted"
+                  }`}
+                  onClick={() => setActiveTab("payout")}
+                >
+                  <RiWallet3Line size={14} />
+                  <span>Payout & Payment</span>
+                  {payoutSummary?.hasConfiguredMethod && (
+                    <span
+                      className={`badge ${
+                        activeTab === "payout"
+                          ? "bg-white text-primary"
+                          : "bg-success-subtle text-success-emphasis"
+                      }`}
+                      style={{ fontSize: "0.62rem" }}
+                    >
+                      {payoutSummary.methodMeta?.shortLabel}
+                    </span>
+                  )}
+                </button>
+              </li>
+              <li className="nav-item">
+                <button
+                  type="button"
                   className={`nav-link py-1 small fw-semibold ${
                     activeTab === "rules" ? "active" : "text-muted"
                   }`}
@@ -298,14 +325,37 @@ function LeaderboardModal({ isOpen, onClose }) {
                       Score
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
-                    onClick={handleOpenEdit}
-                  >
-                    <RiEditLine size={14} />
-                    <span>{isEditingProfile ? "Cancel" : "Edit Profile"}</span>
-                  </button>
+                  <div className="d-flex align-items-center gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                      onClick={handleOpenEdit}
+                    >
+                      <RiEditLine size={14} />
+                      <span>{isEditingProfile ? "Cancel" : "Edit Profile"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm d-inline-flex align-items-center gap-1 ${
+                        payoutSummary?.hasConfiguredMethod
+                          ? "btn-outline-success"
+                          : "btn-success"
+                      }`}
+                      onClick={() => setActiveTab("payout")}
+                      title={
+                        payoutSummary?.hasConfiguredMethod
+                          ? `Verified: ${payoutSummary.maskedDestination}`
+                          : "Configure winner payout method (UPI, Bank, PayPal, Voucher)"
+                      }
+                    >
+                      <RiWallet3Line size={14} />
+                      <span>
+                        {payoutSummary?.hasConfiguredMethod
+                          ? `${payoutSummary.methodMeta?.shortLabel} Ready`
+                          : "Add Payout"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -595,6 +645,8 @@ function LeaderboardModal({ isOpen, onClose }) {
               </table>
             </div>
               </>
+            ) : activeTab === "payout" ? (
+              <WinnerPayoutPanel scoreToTop3={scoreToTop3} hoursToTop3={hoursToTop3} />
             ) : (
               <div className="d-flex flex-column gap-3">
                 <div className="card border bg-body-tertiary p-3">
