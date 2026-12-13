@@ -12,7 +12,7 @@ import { useFocusCompetition } from "../context/focus-competition-context";
 
 function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
   useEscapeKey(isOpen, onClose);
-  const { userStats, userRank, totalParticipants } = useFocusCompetition();
+  const { userStats, userRank, totalParticipants, payoutSummary } = useFocusCompetition();
 
   if (!isOpen) return null;
 
@@ -122,7 +122,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
             </div>
 
             {/* Task Health Alert Summary */}
-            <div className="alert alert-info d-flex align-items-center justify-content-between gap-2 mb-3 py-2">
+            <div className="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 py-2">
               <span className="small d-flex align-items-center gap-2">
                 <RiTrophyLine size={18} className="text-warning flex-shrink-0" />
                 <span>
@@ -131,6 +131,17 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
                   {userStats.monthlyHours}h this month · {userStats.currentStreak}d streak (
                   {userStats.consistencyScore} pts)
                 </span>
+              </span>
+              <span
+                className={`badge ${
+                  payoutSummary?.hasConfiguredMethod
+                    ? "bg-success text-white"
+                    : "bg-secondary-subtle text-secondary-emphasis"
+                }`}
+              >
+                {payoutSummary?.hasConfiguredMethod
+                  ? `Payout: ${payoutSummary.methodMeta?.shortLabel}`
+                  : "Payout Not Set"}
               </span>
             </div>
 
