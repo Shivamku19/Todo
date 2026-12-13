@@ -285,7 +285,7 @@ function AppContent() {
     null;
 
   return (
-    <div className={`todo-container container py-4 ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
+    <div className={`todo-container container-fluid ${viewMode !== "list" ? "todo-container-wide" : ""}`}>
       <Header
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onOpenLeaderboard={() => setIsLeaderboardOpen(true)}
@@ -351,6 +351,7 @@ function AppContent() {
           }}
         />
       )}
+      <div className="app-workspace-content">
       {filter === "trash" ? (
         <TrashView trashedItems={trashedItems} />
       ) : (
@@ -387,6 +388,7 @@ function AppContent() {
           )}
         </>
       )}
+      </div>
       <CommandPaletteModal
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}

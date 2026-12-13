@@ -86,7 +86,7 @@ function Item1({ onnewitem }) {
     Boolean(description.trim());
 
   return (
-    <div className="container px-0 mb-3">
+    <div className="container-fluid px-0 mb-3">
       <form onSubmit={handlebuttonclk} className="task-input-form p-2 rounded-3 border bg-body-tertiary">
         <div className="d-flex gap-2 align-items-center">
           <input
