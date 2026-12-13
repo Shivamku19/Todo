@@ -6,6 +6,7 @@ A responsive, feature-rich Todo and task productivity application built with **R
 
 ## 🚀 Features
 
+- **🖥️ Full-Viewport Edge-to-Edge Workspace:** Responsive full-screen layout filling 100% of the viewport width and height across List, Kanban Board, and Monthly Calendar views.
 - **🗂️ Multiple Perspectives (List, Kanban Board & Calendar):** Switch seamlessly between List view, drag-and-drop Kanban Board (`To Do`, `In Progress`, `Done`), and a Monthly Calendar view with day inspection and quick task creation.
 - **⌘ Quick Command Palette (`Ctrl+K` / `Cmd+K`):** Jump between views, toggle filters, switch themes, or trigger actions from the keyboard.
 - **☑️ Multi-Select & Batch Actions:** Select multiple tasks at once to mark them done, update priority, or delete in bulk.
@@ -13,8 +14,8 @@ A responsive, feature-rich Todo and task productivity application built with **R
 - **⚡ Fast Task Creation (`useRef`):** Uncontrolled form inputs leveraging React's `useRef` to eliminate unnecessary re-renders while typing.
 - **⭐ Star & Pin to Top:** Star critical tasks to pin them to the top of your list with visual gold accent highlighting.
 - **🍅 Integrated Pomodoro Focus Timer:** Built-in Pomodoro timer (25m Focus, 5m Short Break, 15m Long Break) tracking completed focus sessions on each task, with auto-play Focus Music option and leaderboard logging.
-- **🎧 Focus Music Studio & Ambient Mixer:** 8 offline Web Audio soundscapes (`Warm Lo-Fi`, `Soft Rain`, `Ocean Waves`, `Deep Focus`, `Forest Breeze`, `Crackling Hearth`, `Night Crickets`, `Alpha Study Waves`), dual-layer ambient mixing, and auto-stop sleep timer.
-- **🏆 National Focus Consistency League:** Compete across India on consistent daily focus hours with a monthly Top 3 prize podium (**₹1,500 / ₹1,000 / ₹500**), live national rank & state filters, 30-day heatmap, and fair-play rules.
+- **🎧 Focus Music Studio & Ambient Mixer:** 11 distinct offline Web Audio tracks (`Warm Lo-Fi Beat`, `Felt Piano Reverie`, `Zen Kalimba`, `Midnight Synth Pad`, `Monsoon Rain & Thunder`, `Coastal Ocean Surf`, `Deep Focus Harp`, `Forest Breeze & Birds`, `Crackling Hearth`, `Night Crickets`, `Alpha Study Waves`), dual-layer ambient mixing, and auto-stop sleep timer.
+- **🏆 National Focus Consistency League & Winner Payouts:** Compete across India on consistent daily focus hours with a monthly Top 3 prize podium (**₹1,500 / ₹1,000 / ₹500**), live national rank & state filters, 30-day heatmap, fair-play rules, and winner payout setup (**UPI**, **Bank Transfer IMPS/NEFT**, **PayPal**, and **Gift Vouchers**) with receipt history.
 - **📊 Productivity Insights & Analytics:** Dedicated metrics dashboard tracking task completion rates, priority distribution, focus hours, and health alerts.
 - **🔄 Quick Task Duplication:** 1-click clone todos with all their subtasks, tags, and metadata preserved.
 - **↕️ Manual Task Reordering:** Move tasks up and down with dedicated controls and persistent custom ordering.

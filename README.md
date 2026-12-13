@@ -7,6 +7,7 @@ A responsive, feature-rich Todo and task productivity application built with **R
 ## 🚀 Features
 
 ### Core Productivity & Task Management
+- **🖥️ Full-Viewport Edge-to-Edge Workspace:** Responsive full-screen layout filling 100% of the viewport width and height across List, Kanban Board, and Monthly Calendar views.
 - **🗂️ Multiple Perspectives (List, Kanban Board & Calendar):** Switch seamlessly between a classic List view, a drag-and-drop **Kanban Board** (`To Do`, `In Progress`, `Done`), and a **Monthly Calendar** view with day inspection and quick task creation.
 - **⌘ Quick Command Palette (`Ctrl+K` / `Cmd+K`):** Jump between views, toggle filters, switch theme, or start new tasks right from your keyboard.
 - **☑️ Multi-Select & Batch Actions:** Select multiple tasks at once to mark them done, update priority, or delete in bulk.
@@ -18,8 +19,8 @@ A responsive, feature-rich Todo and task productivity application built with **R
 - **📋 Subtask Checklists:** Break down tasks into subtasks with progress tracking bar, item completion toggles, and inline subtask management.
 - **✏️ Full Inline Editing:** Edit task title, due date, due time, priority, category, repeat frequency, tags, and notes directly on any task card.
 - **🍅 Integrated Pomodoro Focus Timer:** Built-in Pomodoro timer (25m Focus, 5m Short Break, 15m Long Break) tracking completed focus sessions on each task, with auto-play Focus Music option and automatic leaderboard logging.
-- **🎧 Focus Music Studio & Dual-Layer Soundscape Mixer:** Synthesized Web Audio API player with 8 ambient tracks across `Music`, `Nature`, and `Brainwaves` categories (`Warm Lo-Fi`, `Soft Rain`, `Ocean Waves`, `Deep Focus`, `Forest Breeze`, `Crackling Hearth`, `Night Crickets`, `Alpha Study Waves`), dual-layer ambient mixing, and auto-stop sleep timer (`15m`/`30m`/`60m`).
-- **🏆 National Focus Consistency League & Monthly Leaderboard:** Compete across India on consistent daily focus hours with a monthly prize podium (**1st: ₹1,500**, **2nd: ₹1,000**, **3rd: ₹500**), live national rank & percentile standing, state filtering, 30-day consistency heatmap, and fair-play rules.
+- **🎧 Focus Music Studio & Dual-Layer Soundscape Mixer:** Synthesized Web Audio API player with 11 distinct tracks across `Music`, `Nature`, and `Brainwaves` categories (`Warm Lo-Fi Beat`, `Felt Piano Reverie`, `Zen Kalimba`, `Midnight Synth Pad`, `Monsoon Rain & Thunder`, `Coastal Ocean Surf`, `Deep Focus Harp`, `Forest Breeze & Birds`, `Crackling Hearth`, `Night Crickets`, `Alpha Study Waves`), dual-layer ambient mixing, and auto-stop sleep timer (`15m`/`30m`/`60m`).
+- **🏆 National Focus Consistency League & Winner Payouts:** Compete across India on consistent daily focus hours with a monthly prize podium (**1st: ₹1,500**, **2nd: ₹1,000**, **3rd: ₹500**), live national rank & percentile standing, state filtering, 30-day consistency heatmap, fair-play rules, and configurable **Winner Payout Methods** (**UPI Instant Transfer**, **Bank Transfer IMPS/NEFT**, **PayPal**, and **Amazon/Flipkart Gift Vouchers**) with receipt history.
 - **📊 Productivity Insights & Analytics:** Dedicated metrics dashboard tracking task completion rates, active vs. completed counts, priority distribution, focus hours, and health alerts.
 - **🔄 Quick Task Duplication:** 1-click clone todos with all their subtasks, tags, and metadata preserved.
 - **↕️ Drag-and-Drop & Manual Reordering:** Reorder tasks via HTML5 drag-and-drop handles or up/down controls in Default/Custom Order mode.
@@ -85,6 +86,7 @@ todo-version-3-useref/
 │   │   ├── todoitems.jsx               # Todo list container with drag-and-drop coordination
 │   │   ├── TrashView.jsx               # Soft-delete trash view with restore & empty trash
 │   │   ├── ViewSwitcher.jsx            # List / Board / Calendar view switcher
+│   │   ├── WinnerPayoutPanel.jsx       # Winner payment method setup, verification & payout receipts
 │   │   ├── welcomemess.jsx             # Contextual empty & celebratory states
 │   │   └── welcomemess.module.css      # Styling & animations for celebrations
 │   ├── context/
@@ -110,13 +112,15 @@ todo-version-3-useref/
 │   │   ├── dateUtils.js                # Local timezone date/time & recurrence calculations
 │   │   ├── exportUtils.js              # RFC 4180 CSV exporter
 │   │   ├── focusLeaderboard.js         # Consistency scoring, streaks & national ranking engine
-│   │   ├── focusMusic.js               # Web Audio API ambient soundscape & mixer engine
+│   │   ├── focusMusic.js               # Web Audio API multi-instrument & soundscape mixer engine
+│   │   ├── payoutUtils.js              # Winner payout validation, masking & eligibility helpers
 │   │   └── soundEffects.js             # Web Audio API synthesized sound generator
-│   ├── App.css                         # Application theme, dark mode, print styles & component styling
+│   ├── App.css                         # Full-viewport layout, dark mode, print & component styles
 │   ├── App.jsx                         # Main layout, filter/sort orchestrator & shortcuts
 │   └── main.jsx                        # Vite React mount entry
 ├── tests/
 │   ├── leaderboard.test.js             # Unit tests for consistency scoring & national leaderboard
+│   ├── payout.test.js                  # Unit tests for winner payout methods & validation
 │   ├── todo.test.js                    # Unit tests for task model & todoReducer
 │   └── utils.test.js                   # Unit tests for dateUtils, exportUtils & focusMusic
 ├── package.json
