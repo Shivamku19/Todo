@@ -12,6 +12,7 @@ import {
   FOCUS_TRACK_CATEGORIES,
   AMBIENT_LAYER_IDS,
   SLEEP_TIMER_OPTIONS,
+  getFocusTrackById,
   isValidTrackId,
   clampVolume,
 } from '../src/utils/focusMusic.js';
@@ -83,17 +84,37 @@ describe('exportUtils', () => {
 });
 
 describe('focusMusic', () => {
-  it('defines valid focus tracks with categories and validates track IDs', () => {
-    assert.ok(FOCUS_TRACKS.length >= 8);
+  it('defines distinct focus tracks with unique IDs, categories, vibes, and tempo metadata', () => {
+    assert.ok(FOCUS_TRACKS.length >= 11);
+    assert.ok(FOCUS_TRACK_CATEGORIES.includes('Music'));
     assert.ok(FOCUS_TRACK_CATEGORIES.includes('Brainwaves'));
     assert.ok(AMBIENT_LAYER_IDS.includes('rain'));
     assert.deepEqual(SLEEP_TIMER_OPTIONS, [0, 15, 30, 60]);
+
+    const ids = new Set(FOCUS_TRACKS.map((t) => t.id));
+    const names = new Set(FOCUS_TRACKS.map((t) => t.name));
+    assert.equal(ids.size, FOCUS_TRACKS.length);
+    assert.equal(names.size, FOCUS_TRACKS.length);
+
+    for (const track of FOCUS_TRACKS) {
+      assert.ok(track.subtitle && track.subtitle.length > 0);
+      assert.ok(track.vibe && track.vibe.length > 0);
+      assert.ok(track.tempoLabel && track.tempoLabel.length > 0);
+      assert.ok(FOCUS_TRACK_CATEGORIES.includes(track.category));
+    }
+
     assert.equal(isValidTrackId('lofi'), true);
+    assert.equal(isValidTrackId('piano'), true);
+    assert.equal(isValidTrackId('kalimba'), true);
+    assert.equal(isValidTrackId('synth'), true);
     assert.equal(isValidTrackId('rain'), true);
     assert.equal(isValidTrackId('fireplace'), true);
     assert.equal(isValidTrackId('night'), true);
     assert.equal(isValidTrackId('alpha'), true);
     assert.equal(isValidTrackId('nonexistent'), false);
+
+    assert.equal(getFocusTrackById('kalimba').category, 'Music');
+    assert.equal(getFocusTrackById('unknown').id, 'lofi');
   });
 
   it('clamps volume safely between 0 and 1', () => {
