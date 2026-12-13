@@ -64,6 +64,11 @@
   border: 1px solid var(--border-color) !important;
 }
 
+[data-bs-theme="dark"] body,
+[data-bs-theme="dark"] .todo-container {
+  background-color: var(--bg-card);
+}
+
 .ring-active {
   box-shadow: 0 0 0 2px var(--primary-color);
 }
@@ -740,6 +745,10 @@ body {
 @media (min-width: 1200px) {
   .todo-container {
     padding: 1.75rem 3rem 2.5rem;
+  }
+
+  .modal-xl {
+    --bs-modal-width: min(1240px, 94vw);
   }
 }
 

@@ -202,6 +202,7 @@ export const COMPETITION_RULES = [
   'Consistency Score = (Monthly Focus Hours × 10) + (Active Days × 15) + (Longest Month Streak × 8).',
   'An Active Day requires at least 30 minutes of logged Pomodoro or verified focus sessions.',
   'Fair-play cap of 12 focus hours (720 mins) per day prevents unrealistic marathon spikes.',
+  'Top 3 winners receive payouts via verified UPI, Bank Transfer (IMPS/NEFT), PayPal, or Gift Voucher after month-end.',
 ];
 
 export const COMPETITION_SUGGESTIONS = [
@@ -210,8 +211,8 @@ export const COMPETITION_SUGGESTIONS = [
     description: 'Sync active focus timers every 60s to a backend (Supabase/Firebase) so only real-time sessions count toward ₹1,500/₹1,000/₹500 prize eligibility.',
   },
   {
-    title: 'Automated End-of-Month UPI / Razorpay Payouts',
-    description: 'Freeze the monthly snapshot on the last day at 23:59 IST and trigger instant UPI/voucher disbursements to the Top 3 verified winners.',
+    title: 'Automated End-of-Month RazorpayX / UPI Webhooks',
+    description: 'Freeze the monthly snapshot on the last day at 23:59 IST and trigger instant disbursements to each winner’s verified UPI, IMPS/NEFT, PayPal, or Gift Voucher.',
   },
   {
     title: 'State vs. State Focus Leagues',
