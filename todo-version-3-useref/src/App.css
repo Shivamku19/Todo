@@ -174,9 +174,17 @@ body {
   width: 100%;
 }
 
+.kanban-board {
+  flex: 1 1 auto;
+  min-height: calc(100vh - 260px);
+}
+
 .kanban-column {
   background-color: var(--bg-body);
-  min-height: 280px;
+  min-height: 400px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .kanban-card {
@@ -202,6 +210,12 @@ body {
   box-shadow: inset 0 0 0 2px var(--primary-color);
 }
 
+.calendar-view {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -213,7 +227,7 @@ body {
 }
 
 .calendar-cell {
-  min-height: 92px;
+  min-height: clamp(92px, 12vh, 148px);
   background-color: var(--bg-card);
 }
 
@@ -313,6 +327,8 @@ body {
 
 .items-container {
   margin-top: 1.25rem;
+  flex: 1 1 auto;
+  width: 100%;
 }
 
 .todo-item-card {
@@ -584,7 +600,8 @@ body {
 }
 
 .kanban-cards {
-  max-height: 480px;
+  flex: 1 1 auto;
+  max-height: calc(100vh - 340px);
   overflow-y: auto;
 }
 
@@ -720,11 +737,17 @@ body {
   --bs-table-color: #cbd5e1;
 }
 
+@media (min-width: 1200px) {
+  .todo-container {
+    padding: 1.75rem 3rem 2.5rem;
+  }
+}
+
 @media (max-width: 576px) {
   .todo-container {
     padding: 1rem;
-    margin: 0.5rem auto;
-    border-radius: var(--radius-md);
+    margin: 0;
+    border-radius: 0;
   }
 
   .head {
