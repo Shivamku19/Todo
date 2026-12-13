@@ -102,15 +102,15 @@ function FocusMusicPlayer() {
       {isOpen && (
         <div
           className="dropdown-menu show dropdown-menu-end shadow-lg p-3 focus-music-popover"
-          style={{ minWidth: "305px", position: "absolute", right: 0, top: "100%", zIndex: 1040 }}
+          style={{ minWidth: "335px", position: "absolute", right: 0, top: "100%", zIndex: 1040 }}
         >
           <div className="d-flex align-items-center justify-content-between mb-2">
             <div>
               <div className="fw-semibold small text-body">Focus Soundscapes</div>
               <div className="text-muted" style={{ fontSize: "0.72rem" }}>
                 {isPlaying
-                  ? `Playing · ${currentTrack?.name}${isLayerEnabled ? " + Layer" : ""}`
-                  : "Paused · Offline Web Audio"}
+                  ? `Playing · ${currentTrack?.name}${currentTrack?.tempoLabel ? ` (${currentTrack.tempoLabel})` : ""}${isLayerEnabled ? " + Layer" : ""}`
+                  : "Paused · 11 distinct Web Audio tracks"}
               </div>
             </div>
             <div className="d-flex align-items-center gap-1">
@@ -157,7 +157,7 @@ function FocusMusicPlayer() {
           </div>
 
           {/* Track List */}
-          <div className="d-flex flex-column gap-1 my-2" style={{ maxHeight: "200px", overflowY: "auto" }}>
+          <div className="d-flex flex-column gap-1 my-2" style={{ maxHeight: "235px", overflowY: "auto" }}>
             {visibleTracks.map((track) => {
               const active = track.id === trackId;
               return (
@@ -172,8 +172,8 @@ function FocusMusicPlayer() {
                     if (!isPlaying) togglePlay();
                   }}
                 >
-                  <div>
-                    <div className="small d-flex align-items-center gap-1">
+                  <div className="min-w-0 pe-2">
+                    <div className="small d-flex align-items-center gap-1 flex-wrap">
                       <span>{track.name}</span>
                       <span
                         className="badge bg-body-secondary text-muted fw-normal"
@@ -181,12 +181,20 @@ function FocusMusicPlayer() {
                       >
                         {track.category}
                       </span>
+                      {track.tempoLabel && (
+                        <span
+                          className="badge bg-primary-subtle text-primary fw-normal"
+                          style={{ fontSize: "0.58rem" }}
+                        >
+                          {track.tempoLabel}
+                        </span>
+                      )}
                     </div>
-                    <div className="opacity-75" style={{ fontSize: "0.68rem" }}>
+                    <div className="opacity-75 text-truncate" style={{ fontSize: "0.68rem" }}>
                       {track.subtitle}
                     </div>
                   </div>
-                  {active && <RiCheckLine size={15} />}
+                  {active && <RiCheckLine size={15} className="flex-shrink-0" />}
                 </button>
               );
             })}

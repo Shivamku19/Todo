@@ -257,14 +257,14 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
                 <div className="d-flex align-items-center gap-2">
                   <select
                     className="form-select form-select-sm border-0 bg-body-tertiary"
-                    style={{ width: "auto" }}
+                    style={{ width: "auto", maxWidth: "220px" }}
                     value={trackId}
                     onChange={(e) => selectTrack(e.target.value)}
                     aria-label="Focus music soundscape"
                   >
                     {tracks.map((track) => (
                       <option key={track.id} value={track.id}>
-                        {track.name}
+                        {track.name} · {track.vibe || track.category}
                       </option>
                     ))}
                   </select>
