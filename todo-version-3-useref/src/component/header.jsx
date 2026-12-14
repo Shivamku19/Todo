@@ -34,7 +34,15 @@ function Header({
   return (
     <>
       <header className="d-flex align-items-center justify-content-between mb-3 gap-2">
-        <div className="d-flex align-items-baseline gap-2">
+        <div className="d-flex align-items-center gap-2">
+          <img
+            src="/favicon.svg"
+            alt=""
+            width="28"
+            height="28"
+            className="flex-shrink-0"
+            aria-hidden="true"
+          />
           <h1 className="head mb-0 fs-3 fw-bold">Tasks</h1>
           {activeCount > 0 && (
             <span className="small text-muted">
