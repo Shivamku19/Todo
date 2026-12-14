@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   RiPlayFill,
   RiPauseFill,
@@ -118,7 +119,7 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
     setTotalDuration((prev) => prev + 5 * 60);
   };
 
-  return (
+  const modalContent = (
     <div
       className="modal show d-block"
       style={{ backgroundColor: "rgba(0, 0, 0, 0.5)", zIndex: 1060 }}
@@ -303,6 +304,8 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modalContent, document.body) : modalContent;
 }
 
 export default PomodoroModal;

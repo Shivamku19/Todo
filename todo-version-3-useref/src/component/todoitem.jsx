@@ -96,8 +96,17 @@ function Todoitem({
         setShowCardMenu(false);
       }
     };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setShowCardMenu(false);
+      }
+    };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [showCardMenu]);
 
   const subtasks = Array.isArray(item?.subtasks) ? item.subtasks : [];
@@ -337,7 +346,7 @@ function Todoitem({
 
   return (
     <div
-      className={`todo-item-card container my-2 p-2 rounded ${isCompleted ? 'completed-item' : ''} ${item?.isPinned ? 'pinned-item' : ''} ${isDragging ? 'dragging-item' : ''} ${isDragOver ? 'drag-over-item' : ''}`}
+      className={`todo-item-card container my-2 p-2 rounded ${isCompleted ? 'completed-item' : ''} ${item?.isPinned ? 'pinned-item' : ''} ${isDragging ? 'dragging-item' : ''} ${isDragOver ? 'drag-over-item' : ''} ${showCardMenu ? 'card-menu-open' : ''}`}
       role="listitem"
       draggable={allowDrag}
       onDragStart={allowDrag ? onDragStart : undefined}
@@ -502,7 +511,7 @@ function Todoitem({
             </span>
           </div>
         )}
-        <div className="col-auto ms-auto d-flex align-items-center justify-content-end gap-1">
+        <div className="col-auto ms-auto d-flex align-items-center justify-content-end gap-1 todo-card-actions">
           {(totalSubtasks > 0 || showSubtasks) && (
             <button
               type="button"
@@ -541,13 +550,14 @@ function Todoitem({
               className="btn btn-sm btn-link text-secondary p-1 card-action-btn"
               onClick={() => setShowCardMenu((prev) => !prev)}
               aria-label={`More actions for ${todoname}`}
+              aria-expanded={showCardMenu}
               title="More actions"
             >
               <RiMore2Fill size={16} />
             </button>
             {showCardMenu && (
               <div
-                className="dropdown-menu show dropdown-menu-end shadow-sm p-1"
+                className="dropdown-menu show dropdown-menu-end shadow p-1"
                 style={{ minWidth: "185px", position: "absolute", right: 0, top: "100%", zIndex: 1030 }}
               >
                 <button
@@ -606,7 +616,7 @@ function Todoitem({
       </div>
 
       {item?.description && (
-        <div className="small text-muted mt-2 pt-2 border-top d-flex align-items-start gap-1">
+        <div className="todo-item-desc small text-muted mt-2 pt-2 border-top d-flex align-items-start gap-1">
           <RiFileTextLine size={15} className="mt-1 flex-shrink-0 text-primary" />
           <span className="text-break">{item.description}</span>
         </div>

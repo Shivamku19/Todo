@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { RiAlertLine } from "react-icons/ri";
 import { useEscapeKey } from "../hooks/useEscapeKey";
 
@@ -14,7 +15,7 @@ function ConfirmModal({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <div
       className="modal show d-block"
       style={{ backgroundColor: "rgba(0, 0, 0, 0.45)", zIndex: 1060 }}
@@ -53,6 +54,8 @@ function ConfirmModal({
       </div>
     </div>
   );
+
+  return typeof document !== "undefined" ? createPortal(modalContent, document.body) : modalContent;
 }
 
 export default ConfirmModal;
