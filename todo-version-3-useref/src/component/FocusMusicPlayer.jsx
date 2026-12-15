@@ -72,14 +72,14 @@ function FocusMusicPlayer() {
     <div className="position-relative" ref={containerRef}>
       <button
         type="button"
-        className={`btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill header-icon-btn ${
+        className={`btn btn-sm d-inline-flex align-items-center gap-1 px-3 py-1 rounded-pill ${
           isPlaying
             ? "bg-primary-subtle text-primary border border-primary-subtle"
-            : "btn-link text-decoration-none text-secondary"
+            : "btn-outline-secondary"
         }`}
         onClick={() => setIsOpen((prev) => !prev)}
-        title={isPlaying ? `Playing: ${currentTrack?.name}` : "Focus Music Studio"}
-        aria-label="Focus Music player"
+        title={isPlaying ? `Playing: ${currentTrack?.name}` : "Background music"}
+        aria-label="Background music player"
         aria-expanded={isOpen}
       >
         {isPlaying ? (
@@ -89,28 +89,27 @@ function FocusMusicPlayer() {
             <span />
           </span>
         ) : (
-          <RiHeadphoneLine size={17} />
+          <RiHeadphoneLine size={15} />
         )}
-        {isPlaying && (
-          <span className="d-none d-sm-inline small fw-medium">
-            {currentTrack?.name}
-            {sleepRemainingSeconds > 0 ? ` · ${formatSleepCountdown(sleepRemainingSeconds)}` : ""}
-          </span>
-        )}
+        <span className="d-none d-sm-inline small fw-medium">
+          {isPlaying
+            ? `${currentTrack?.name}${sleepRemainingSeconds > 0 ? ` · ${formatSleepCountdown(sleepRemainingSeconds)}` : ""}`
+            : "Music"}
+        </span>
       </button>
 
       {isOpen && (
         <div
-          className="dropdown-menu show dropdown-menu-end shadow-lg p-3 focus-music-popover"
-          style={{ minWidth: "335px", position: "absolute", right: 0, top: "100%", zIndex: 1040 }}
+          className="dropdown-menu show dropdown-menu-end shadow-lg p-3 focus-music-popover mt-1"
+          style={{ minWidth: "320px", position: "absolute", right: 0, top: "100%", zIndex: 1040 }}
         >
           <div className="d-flex align-items-center justify-content-between mb-2">
             <div>
-              <div className="fw-semibold small text-body">Focus Soundscapes</div>
-              <div className="text-muted" style={{ fontSize: "0.72rem" }}>
+              <div className="fw-semibold small text-body">Background Music</div>
+              <div className="text-muted" style={{ fontSize: "0.75rem" }}>
                 {isPlaying
-                  ? `Playing · ${currentTrack?.name}${currentTrack?.tempoLabel ? ` (${currentTrack.tempoLabel})` : ""}${isLayerEnabled ? " + Layer" : ""}`
-                  : "Paused · 11 distinct Web Audio tracks"}
+                  ? `Playing · ${currentTrack?.name}${isLayerEnabled ? " + Extra sound" : ""}`
+                  : "Choose a calm sound while you work"}
               </div>
             </div>
             <div className="d-flex align-items-center gap-1">
@@ -218,7 +217,7 @@ function FocusMusicPlayer() {
             </span>
           </div>
 
-          {/* Ambient Dual-Layer Mixer */}
+          {/* Extra background sound */}
           <div className="pt-2 mt-2 border-top">
             <div className="d-flex align-items-center justify-content-between mb-1">
               <label
@@ -226,7 +225,7 @@ function FocusMusicPlayer() {
                 className="small text-muted d-flex align-items-center gap-1 mb-0 cursor-pointer"
               >
                 <RiSoundModuleLine size={14} />
-                <span>Ambient Layer Mix</span>
+                <span>Extra background sound</span>
               </label>
               <div className="form-check form-switch mb-0">
                 <input
@@ -278,7 +277,7 @@ function FocusMusicPlayer() {
           <div className="pt-2 mt-2 border-top d-flex align-items-center justify-content-between gap-2">
             <span className="small text-muted d-flex align-items-center gap-1">
               <RiTimerLine size={14} />
-              <span>Auto-stop</span>
+              <span>Stop after</span>
             </span>
             <div className="d-flex gap-1">
               {SLEEP_TIMER_OPTIONS.map((mins) => (
