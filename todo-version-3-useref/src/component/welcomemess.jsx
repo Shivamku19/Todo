@@ -18,8 +18,10 @@ const Welcomemess = ({ todoitems: propItems, hasActiveFilters = false, onResetFi
         <div className={styles.emptyIcon}>
           <RiInboxLine size={48} />
         </div>
-        <h4 className={styles.emptyTitle}>No tasks yet</h4>
-        <p className={styles.emptyText}>Add your first task above to get organized and stay on track!</p>
+        <h4 className={styles.emptyTitle}>Your list is empty</h4>
+        <p className={styles.emptyText}>
+          Type what you want to do in the box above and click <strong>Add Task</strong>.
+        </p>
       </div>
     );
   }
@@ -31,9 +33,9 @@ const Welcomemess = ({ todoitems: propItems, hasActiveFilters = false, onResetFi
         <div className={styles.celebrationIcon}>
           <RiSparklingLine size={44} />
         </div>
-        <h4 className={styles.celebrationTitle}>All Caught Up! 🎉</h4>
+        <h4 className={styles.celebrationTitle}>Everything is done!</h4>
         <p className={styles.celebrationSubtitle}>
-          Awesome job! You have completed every task on your list. Enjoy your day!
+          Nice work! You finished every task on your list. Add a new one anytime above.
         </p>
       </div>
     );
@@ -45,15 +47,15 @@ const Welcomemess = ({ todoitems: propItems, hasActiveFilters = false, onResetFi
       <div className={styles.emptyIcon}>
         <RiCheckboxCircleLine size={44} />
       </div>
-      <h5 className={styles.emptyTitle}>No matching tasks</h5>
-      <p className={styles.emptyText}>Try adjusting your search query, status filter, or tags.</p>
+      <h5 className={styles.emptyTitle}>No tasks found here</h5>
+      <p className={styles.emptyText}>Try clearing your search or choosing another tab above.</p>
       {hasActiveFilters && onResetFilters && (
         <button
           type="button"
-          className="btn btn-sm btn-outline-primary mt-2"
+          className="btn btn-sm btn-primary rounded-pill px-3 mt-3"
           onClick={onResetFilters}
         >
-          Reset all filters
+          Show all tasks
         </button>
       )}
     </div>
@@ -61,4 +63,3 @@ const Welcomemess = ({ todoitems: propItems, hasActiveFilters = false, onResetFi
 };
 
 export default Welcomemess;
-
