@@ -194,9 +194,10 @@ function Todoitem({
 
   if (isEditing) {
     return (
-      <div className="todo-item-card container my-2 p-2 rounded border-primary" role="listitem">
-        <div className="row kg-row align-items-center g-2">
-          <div className="col-md-4 col-12">
+      <div className="todo-item-card container my-2 p-3 rounded-3 border-primary" role="listitem">
+        <div className="row g-2">
+          <div className="col-12">
+            <label className="small fw-medium text-secondary mb-1 d-block">Task</label>
             <input
               type="text"
               className="form-control form-control-sm"
@@ -204,10 +205,11 @@ function Todoitem({
               onChange={(e) => setEditedName(e.target.value)}
               onKeyDown={handleKeyDown}
               autoFocus
-              placeholder="Task name"
+              placeholder="What do you need to do?"
             />
           </div>
-          <div className="col-md-3 col-6">
+          <div className="col-6 col-md-4">
+            <label className="small fw-medium text-secondary mb-1 d-block">Due date</label>
             <input
               type="date"
               className="form-control form-control-sm"
@@ -217,7 +219,8 @@ function Todoitem({
               aria-label="Edit due date"
             />
           </div>
-          <div className="col-md-2 col-6">
+          <div className="col-6 col-md-4">
+            <label className="small fw-medium text-secondary mb-1 d-block">Time (optional)</label>
             <input
               type="time"
               className="form-control form-control-sm"
@@ -227,44 +230,27 @@ function Todoitem({
               aria-label="Edit due time"
             />
           </div>
-          <div className="col-md-3 col-12 text-end d-flex justify-content-end gap-1">
-            <button
-              type="button"
-              className="btn btn-sm btn-success d-inline-flex align-items-center"
-              onClick={handleSave}
-              title="Save changes (Enter)"
-            >
-              <RiCheckLine size={16} />
-            </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center"
-              onClick={handleCancel}
-              title="Cancel (Esc)"
-            >
-              <RiCloseLine size={16} />
-            </button>
-          </div>
-          <div className="col-md-4 col-4">
+          <div className="col-12 col-md-4">
+            <label className="small fw-medium text-secondary mb-1 d-block">How important?</label>
             <select
               className="form-select form-select-sm"
               value={editedPriority}
               onChange={(e) => setEditedPriority(e.target.value)}
-              aria-label="Edit priority"
+              aria-label="Edit importance"
             >
-              {Object.entries(PRIORITY_LEVELS).map(([key, val]) => (
-                <option key={val} value={val}>
-                  {key.charAt(0) + key.slice(1).toLowerCase()} Priority
-                </option>
-              ))}
+              <option value={PRIORITY_LEVELS.LOW}>Low</option>
+              <option value={PRIORITY_LEVELS.MEDIUM}>Normal</option>
+              <option value={PRIORITY_LEVELS.HIGH}>Important</option>
+              <option value={PRIORITY_LEVELS.URGENT}>Urgent</option>
             </select>
           </div>
-          <div className="col-md-4 col-4">
+          <div className="col-6">
+            <label className="small fw-medium text-secondary mb-1 d-block">Group</label>
             <select
               className="form-select form-select-sm"
               value={editedCategory}
               onChange={(e) => setEditedCategory(e.target.value)}
-              aria-label="Edit category"
+              aria-label="Edit group"
             >
               {DEFAULT_CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -276,72 +262,93 @@ function Todoitem({
               )}
             </select>
           </div>
-          <div className="col-md-4 col-4">
+          <div className="col-6">
+            <label className="small fw-medium text-secondary mb-1 d-block">Repeat</label>
             <select
               className="form-select form-select-sm"
               value={editedRecurrence}
               onChange={(e) => setEditedRecurrence(e.target.value)}
               aria-label="Edit repeat frequency"
             >
-              <option value={RECURRENCE_OPTIONS.NONE}>No Repeat</option>
-              <option value={RECURRENCE_OPTIONS.DAILY}>Daily</option>
-              <option value={RECURRENCE_OPTIONS.WEEKLY}>Weekly</option>
-              <option value={RECURRENCE_OPTIONS.MONTHLY}>Monthly</option>
+              <option value={RECURRENCE_OPTIONS.NONE}>Does not repeat</option>
+              <option value={RECURRENCE_OPTIONS.DAILY}>Every day</option>
+              <option value={RECURRENCE_OPTIONS.WEEKLY}>Every week</option>
+              <option value={RECURRENCE_OPTIONS.MONTHLY}>Every month</option>
             </select>
           </div>
-          <div className="col-12 mt-1">
+          <div className="col-12">
+            <label className="small fw-medium text-secondary mb-1 d-block">Notes (optional)</label>
             <input
               type="text"
               className="form-control form-control-sm"
               value={editedDesc}
               onChange={(e) => setEditedDesc(e.target.value)}
-              placeholder="Task notes / description (optional)"
+              placeholder="Add any extra notes..."
               onKeyDown={handleKeyDown}
             />
           </div>
-          <div className="col-12 mt-1 d-flex align-items-center gap-1 flex-wrap">
-            <div className="input-group input-group-sm" style={{ maxWidth: "220px" }}>
-              <span className="input-group-text">#</span>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Add tag..."
-                value={editedTagInput}
-                onChange={(e) => setEditedTagInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    handleAddEditedTag();
-                  } else if (e.key === "Escape") {
-                    handleCancel();
-                  }
-                }}
-              />
-              <button
-                type="button"
-                className="btn btn-outline-secondary"
-                onClick={handleAddEditedTag}
-                disabled={!editedTagInput.trim()}
-              >
-                Add
-              </button>
-            </div>
-            {editedTags.map((tag) => (
-              <span
-                key={tag}
-                className="badge bg-secondary-subtle text-secondary border d-inline-flex align-items-center gap-1"
-              >
-                #{tag}
+          <div className="col-12 d-flex align-items-center justify-content-between gap-2 flex-wrap pt-1">
+            <div className="d-flex align-items-center gap-1 flex-wrap">
+              <div className="input-group input-group-sm" style={{ maxWidth: "210px" }}>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Add label..."
+                  value={editedTagInput}
+                  onChange={(e) => setEditedTagInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleAddEditedTag();
+                    } else if (e.key === "Escape") {
+                      handleCancel();
+                    }
+                  }}
+                />
                 <button
                   type="button"
-                  className="btn-close"
-                  style={{ fontSize: "0.55rem" }}
-                  onClick={() => handleRemoveEditedTag(tag)}
-                  aria-label={`Remove tag ${tag}`}
-                />
-              </span>
-            ))}
+                  className="btn btn-outline-secondary"
+                  onClick={handleAddEditedTag}
+                  disabled={!editedTagInput.trim()}
+                >
+                  Add
+                </button>
+              </div>
+              {editedTags.map((tag) => (
+                <span
+                  key={tag}
+                  className="badge bg-secondary-subtle text-secondary border d-inline-flex align-items-center gap-1"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    className="btn-close"
+                    style={{ fontSize: "0.55rem" }}
+                    onClick={() => handleRemoveEditedTag(tag)}
+                    aria-label={`Remove label ${tag}`}
+                  />
+                </span>
+              ))}
+            </div>
+            <div className="d-flex gap-2 ms-auto">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 px-3"
+                onClick={handleCancel}
+              >
+                <RiCloseLine size={15} />
+                <span>Cancel</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1 px-3"
+                onClick={handleSave}
+              >
+                <RiCheckLine size={15} />
+                <span>Save</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -625,8 +632,8 @@ function Todoitem({
 
       <ConfirmModal
         isOpen={isDeleteModalOpen}
-        title="Delete Task"
-        message={`Are you sure you want to delete "${todoname}"?`}
+        title="Move to Deleted?"
+        message={`Do you want to remove "${todoname}" from your list?`}
         confirmText="Delete"
         confirmVariant="danger"
         onConfirm={() => {
@@ -646,7 +653,7 @@ function Todoitem({
         <div className="subtasks-container border-top pt-2 mt-2">
           <div className="d-flex align-items-center justify-content-between mb-2">
             <span className="small fw-semibold text-secondary">
-              Subtasks ({completedSubtasks}/{totalSubtasks})
+              Steps ({completedSubtasks}/{totalSubtasks})
             </span>
             <div className="d-flex align-items-center gap-2">
               {completedSubtasks > 0 && (
@@ -655,7 +662,7 @@ function Todoitem({
                   className="btn btn-link btn-sm text-decoration-none text-danger p-0 small"
                   onClick={() => clearCompletedSubtasks && clearCompletedSubtasks(item.id)}
                 >
-                  Clear done
+                  Clear finished
                 </button>
               )}
               {totalSubtasks > 0 && (
@@ -795,7 +802,7 @@ function Todoitem({
             <input
               type="text"
               className="form-control form-control-sm"
-              placeholder="Add a subtask..."
+              placeholder="Add a step..."
               value={newSubtaskTitle}
               onChange={(e) => setNewSubtaskTitle(e.target.value)}
             />
