@@ -16,7 +16,6 @@ import {
   RiStarFill,
   RiFileCopyLine,
   RiTimerLine,
-  RiDraggable,
   RiPlayCircleLine,
   RiMore2Fill,
 } from "react-icons/ri";
@@ -114,6 +113,11 @@ function Todoitem({
   const totalSubtasks = subtasks.length;
 
   const dueStatus = getDueDateStatus(tododate, isCompleted, item?.dueTime);
+  const PRIORITY_DISPLAY = {
+    urgent: "Urgent",
+    high: "Important",
+    low: "Low priority",
+  };
   const showPriorityBadge = item?.priority && item.priority.toLowerCase() !== PRIORITY_LEVELS.MEDIUM;
   const showCategoryBadge = item?.category && item.category !== "General";
   const hasMetadataBadges =
@@ -346,7 +350,7 @@ function Todoitem({
 
   return (
     <div
-      className={`todo-item-card container my-2 p-2 rounded ${isCompleted ? 'completed-item' : ''} ${item?.isPinned ? 'pinned-item' : ''} ${isDragging ? 'dragging-item' : ''} ${isDragOver ? 'drag-over-item' : ''} ${showCardMenu ? 'card-menu-open' : ''}`}
+      className={`todo-item-card container my-2 p-3 rounded-3 ${isCompleted ? 'completed-item' : ''} ${item?.isPinned ? 'pinned-item' : ''} ${isDragging ? 'dragging-item' : ''} ${isDragOver ? 'drag-over-item' : ''} ${showCardMenu ? 'card-menu-open' : ''}`}
       role="listitem"
       draggable={allowDrag}
       onDragStart={allowDrag ? onDragStart : undefined}
@@ -367,39 +371,6 @@ function Todoitem({
               style={{ cursor: "pointer" }}
             />
           )}
-          {allowDrag && (
-            <span
-              className="drag-handle text-muted me-1"
-              title="Drag to reorder"
-              aria-hidden="true"
-            >
-              <RiDraggable size={15} />
-            </span>
-          )}
-          {(canMoveUp || canMoveDown) && (
-            <div className="d-flex flex-column me-1 reorder-btns">
-              <button
-                type="button"
-                className="btn btn-link p-0 text-muted reorder-btn"
-                disabled={!canMoveUp}
-                onClick={() => moveItemUp && moveItemUp(targetIdentifier)}
-                title="Move up"
-                aria-label="Move task up"
-              >
-                <RiArrowUpSLine size={13} />
-              </button>
-              <button
-                type="button"
-                className="btn btn-link p-0 text-muted reorder-btn"
-                disabled={!canMoveDown}
-                onClick={() => moveItemDown && moveItemDown(targetIdentifier)}
-                title="Move down"
-                aria-label="Move task down"
-              >
-                <RiArrowDownSLine size={13} />
-              </button>
-            </div>
-          )}
           <button
             type="button"
             className="btn btn-link p-0 text-decoration-none toggle-btn"
@@ -407,12 +378,12 @@ function Todoitem({
               if (!isCompleted) playCompleteSound();
               if (ontoggleclk) ontoggleclk(targetIdentifier);
             }}
-            aria-label={isCompleted ? "Mark task as incomplete" : "Mark task as complete"}
+            aria-label={isCompleted ? "Mark task as not finished" : "Mark task as finished"}
           >
             {isCompleted ? (
-              <RiCheckboxCircleFill size={22} className="text-success" />
+              <RiCheckboxCircleFill size={24} className="text-success" />
             ) : (
-              <RiCheckboxBlankCircleLine size={22} className="text-muted" />
+              <RiCheckboxBlankCircleLine size={24} className="text-muted" />
             )}
           </button>
         </div>
@@ -424,8 +395,8 @@ function Todoitem({
                 item?.isPinned ? "star-is-pinned" : ""
               }`}
               onClick={() => togglePinItem && togglePinItem(targetIdentifier)}
-              title={item?.isPinned ? "Unpin task" : "Star / Pin to top"}
-              aria-label={item?.isPinned ? "Unpin task" : "Star / Pin to top"}
+              title={item?.isPinned ? "Unstar task" : "Star to keep at top"}
+              aria-label={item?.isPinned ? "Unstar task" : "Star to keep at top"}
             >
               {item?.isPinned ? (
                 <RiStarFill size={16} className="text-warning" />
@@ -433,20 +404,23 @@ function Todoitem({
                 <RiStarLine size={16} className="text-muted star-unpinned" />
               )}
             </button>
-            <span className={`text-truncate fw-medium ${isCompleted ? 'text-decoration-line-through text-muted' : ''}`} title={todoname}>
+            <span
+              className={`fw-medium ${isCompleted ? 'text-decoration-line-through text-muted' : ''}`}
+              style={{ fontSize: "1rem", wordBreak: "break-word" }}
+            >
               <HighlightText text={todoname} query={searchQuery} />
             </span>
           </div>
           {hasMetadataBadges && (
             <div className="d-flex align-items-center gap-1 mt-1 flex-wrap">
               {isInProgress && (
-                <span className="badge bg-primary-subtle text-primary border border-primary-subtle">
-                  In Progress
+                <span className="badge bg-primary-subtle text-primary border border-primary-subtle fw-medium">
+                  Working on it
                 </span>
               )}
               {showPriorityBadge && (
                 <span className={`priority-badge priority-${item.priority.toLowerCase()}`}>
-                  {item.priority}
+                  {PRIORITY_DISPLAY[item.priority.toLowerCase()] || item.priority}
                 </span>
               )}
               {showCategoryBadge && (
@@ -457,22 +431,22 @@ function Todoitem({
                   }`}
                   style={{ cursor: onSelectCategory ? "pointer" : "default" }}
                   onClick={() => onSelectCategory && onSelectCategory(item.category)}
-                  title={onSelectCategory ? `Filter by ${item.category}` : undefined}
+                  title={onSelectCategory ? `Show only ${item.category}` : undefined}
                 >
                   {item.category}
                 </button>
               )}
               {item?.pomodoros > 0 && (
-                <span className="badge bg-danger text-white small" title={`${item.pomodoros} focus sessions completed`}>
-                  🍅 {item.pomodoros}
+                <span className="badge bg-danger-subtle text-danger border border-danger-subtle small fw-normal" title={`${item.pomodoros} focus sessions finished`}>
+                  {item.pomodoros} focus
                 </span>
               )}
               {item?.recurrence && item.recurrence !== RECURRENCE_OPTIONS.NONE && (
                 <span
-                  className="badge bg-info-subtle text-info-emphasis border small text-capitalize"
+                  className="badge bg-info-subtle text-info-emphasis border small fw-normal text-capitalize"
                   title={`Repeats ${item.recurrence}`}
                 >
-                  🔁 {item.recurrence}
+                  Repeats {item.recurrence}
                 </span>
               )}
               {Array.isArray(item?.tags) &&
@@ -480,16 +454,16 @@ function Todoitem({
                   <button
                     key={tag}
                     type="button"
-                    className={`badge border small ${
+                    className={`badge border small fw-normal ${
                       selectedTag === tag
                         ? "bg-primary text-white border-primary"
                         : "bg-body-secondary text-body-secondary"
                     }`}
                     style={{ cursor: onSelectTag ? "pointer" : "default" }}
                     onClick={() => onSelectTag && onSelectTag(tag)}
-                    title={onSelectTag ? `Filter by #${tag}` : undefined}
+                    title={onSelectTag ? `Show only ${tag}` : undefined}
                   >
-                    #{tag}
+                    {tag}
                   </button>
                 ))}
             </div>
@@ -515,12 +489,12 @@ function Todoitem({
           {(totalSubtasks > 0 || showSubtasks) && (
             <button
               type="button"
-              className={`btn btn-sm d-inline-flex align-items-center justify-content-center px-2 py-1 ${
+              className={`btn btn-sm d-inline-flex align-items-center justify-content-center px-2 py-1 rounded-pill ${
                 showSubtasks ? "btn-primary text-white" : "btn-outline-secondary"
               }`}
               onClick={() => setShowSubtasks(!showSubtasks)}
-              aria-label="Toggle subtasks checklist"
-              title={`${completedSubtasks}/${totalSubtasks} subtasks completed`}
+              aria-label="Show or hide checklist steps"
+              title={`${completedSubtasks} of ${totalSubtasks} steps done`}
             >
               <RiListCheck2 size={15} />
               <span className="ms-1 small">{completedSubtasks}/{totalSubtasks}</span>
@@ -531,7 +505,7 @@ function Todoitem({
             className="btn btn-sm btn-link text-secondary p-1 card-action-btn"
             onClick={startEditing}
             aria-label={`Edit ${todoname}`}
-            title="Edit task"
+            title="Edit"
           >
             <RiEditLine size={16} />
           </button>
@@ -540,7 +514,7 @@ function Todoitem({
             className="btn btn-sm btn-link text-danger p-1 card-action-btn"
             onClick={() => setIsDeleteModalOpen(true)}
             aria-label={`Delete ${todoname}`}
-            title="Delete task"
+            title="Delete"
           >
             <RiDeleteBin5Line size={16} />
           </button>
@@ -549,16 +523,16 @@ function Todoitem({
               type="button"
               className="btn btn-sm btn-link text-secondary p-1 card-action-btn"
               onClick={() => setShowCardMenu((prev) => !prev)}
-              aria-label={`More actions for ${todoname}`}
+              aria-label={`More options for ${todoname}`}
               aria-expanded={showCardMenu}
-              title="More actions"
+              title="More options"
             >
               <RiMore2Fill size={16} />
             </button>
             {showCardMenu && (
               <div
                 className="dropdown-menu show dropdown-menu-end shadow p-1"
-                style={{ minWidth: "185px", position: "absolute", right: 0, top: "100%", zIndex: 1030 }}
+                style={{ minWidth: "195px", position: "absolute", right: 0, top: "100%", zIndex: 1030 }}
               >
                 <button
                   type="button"
@@ -569,7 +543,7 @@ function Todoitem({
                   }}
                 >
                   <RiListCheck2 size={15} />
-                  <span>{showSubtasks ? "Hide Checklist" : "Checklist / Subtasks"}</span>
+                  <span>{showSubtasks ? "Hide steps" : "Add checklist steps"}</span>
                 </button>
                 {!isCompleted && setTaskStatus && (
                   <button
@@ -584,7 +558,7 @@ function Todoitem({
                     }}
                   >
                     <RiPlayCircleLine size={15} className="text-primary" />
-                    <span>{isInProgress ? "Move to To Do" : "Mark In Progress"}</span>
+                    <span>{isInProgress ? "Back to To Do" : "Mark as working on it"}</span>
                   </button>
                 )}
                 <button
@@ -596,7 +570,7 @@ function Todoitem({
                   }}
                 >
                   <RiTimerLine size={15} className="text-danger" />
-                  <span>Pomodoro Focus</span>
+                  <span>Start focus timer</span>
                 </button>
                 <button
                   type="button"
@@ -607,8 +581,35 @@ function Todoitem({
                   }}
                 >
                   <RiFileCopyLine size={15} />
-                  <span>Duplicate Task</span>
+                  <span>Make a copy</span>
                 </button>
+                {(canMoveUp || canMoveDown) && <div className="dropdown-divider my-1" />}
+                {canMoveUp && (
+                  <button
+                    type="button"
+                    className="dropdown-item rounded d-flex align-items-center gap-2 small py-1"
+                    onClick={() => {
+                      if (moveItemUp) moveItemUp(targetIdentifier);
+                      setShowCardMenu(false);
+                    }}
+                  >
+                    <RiArrowUpSLine size={15} />
+                    <span>Move up</span>
+                  </button>
+                )}
+                {canMoveDown && (
+                  <button
+                    type="button"
+                    className="dropdown-item rounded d-flex align-items-center gap-2 small py-1"
+                    onClick={() => {
+                      if (moveItemDown) moveItemDown(targetIdentifier);
+                      setShowCardMenu(false);
+                    }}
+                  >
+                    <RiArrowDownSLine size={15} />
+                    <span>Move down</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
