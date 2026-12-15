@@ -1,5 +1,5 @@
 import { useRef, useEffect, useState } from "react";
-import { RiAddLine, RiEqualizerLine } from "react-icons/ri";
+import { RiAddLine, RiArrowDownSLine, RiArrowUpSLine } from "react-icons/ri";
 import { useTodo } from "../store/todo-context";
 import { PRIORITY_LEVELS, DEFAULT_CATEGORIES, RECURRENCE_OPTIONS } from "../models/todo";
 import { addDaysToLocalDate } from "../utils/dateUtils";
@@ -87,56 +87,49 @@ function Item1({ onnewitem }) {
 
   return (
     <div className="container-fluid px-0 mb-3">
-      <form onSubmit={handlebuttonclk} className="task-input-form p-2 rounded-3 border bg-body-tertiary">
-        <div className="d-flex gap-2 align-items-center">
+      <form onSubmit={handlebuttonclk} className="task-input-form p-2 p-sm-3 rounded-3 border bg-body">
+        <div className="d-flex gap-2 align-items-center flex-wrap flex-sm-nowrap">
           <input
             type="text"
-            className="todo form-control border-0 bg-transparent shadow-none flex-grow-1"
-            placeholder="Add a task..."
+            className="todo form-control border-0 bg-transparent shadow-none flex-grow-1 fs-6 px-2"
+            placeholder="What do you need to do?"
             ref={todonameelement}
             aria-label="New task title"
           />
-          <input
-            type="date"
-            className="inputdate form-control form-control-sm border-0 bg-body d-none d-sm-block"
-            style={{ maxWidth: "138px" }}
-            ref={duedateelement}
-            title="Due date"
-            aria-label="Due date"
-          />
-          <button
-            type="button"
-            className={`btn btn-sm d-inline-flex align-items-center justify-content-center p-2 ${
-              showOptions || hasCustomOptions ? "btn-primary" : "btn-link text-secondary text-decoration-none"
-            }`}
-            onClick={() => setShowOptions((prev) => !prev)}
-            title="More options (due date, priority, category, tags, notes)"
-            aria-label="More options"
-            aria-expanded={showOptions}
-          >
-            <RiEqualizerLine size={17} />
-          </button>
-          <button
-            type="submit"
-            className="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 px-3 py-2 rounded-2 fw-medium"
-            title="Add Task"
-          >
-            <RiAddLine size={17} />
-            <span>Add</span>
-          </button>
+          <div className="d-flex align-items-center gap-2 ms-auto">
+            <button
+              type="button"
+              className={`btn btn-sm d-inline-flex align-items-center gap-1 rounded-pill px-3 py-2 ${
+                showOptions || hasCustomOptions ? "btn-outline-primary" : "btn-outline-secondary"
+              }`}
+              onClick={() => setShowOptions((prev) => !prev)}
+              title="Add due date, importance, group, or notes"
+              aria-label="Add extra details"
+              aria-expanded={showOptions}
+            >
+              {showOptions ? <RiArrowUpSLine size={16} /> : <RiArrowDownSLine size={16} />}
+              <span>{showOptions ? "Less" : "Details"}</span>
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary d-inline-flex align-items-center gap-1 px-3 py-2 rounded-3 fw-semibold"
+              title="Add Task"
+            >
+              <RiAddLine size={18} />
+              <span>Add Task</span>
+            </button>
+          </div>
         </div>
 
         {showOptions && (
-          <div className="mt-2 pt-2 border-top px-1">
-            <div className="d-sm-none mb-2">
+          <div className="mt-3 pt-3 border-top px-1">
+            <div className="mb-2">
               <input
                 type="date"
-                className="form-control form-control-sm"
-                defaultValue={duedateelement.current?.value || ""}
-                onChange={(e) => {
-                  if (duedateelement.current) duedateelement.current.value = e.target.value;
-                }}
-                aria-label="Due date mobile"
+                className="inputdate form-control form-control-sm"
+                ref={duedateelement}
+                title="Due date"
+                aria-label="Due date"
               />
             </div>
             <div className="row g-2 align-items-center">
