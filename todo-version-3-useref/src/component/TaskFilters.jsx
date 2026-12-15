@@ -281,27 +281,26 @@ function TaskFilters({
       </div>
 
       {showMoreFilters && (
-        <div className="mt-2 p-2 px-3 rounded-3 border bg-body-tertiary d-flex flex-column gap-2">
+        <div className="mt-2 p-3 rounded-3 border bg-body d-flex flex-column gap-2">
           <div className="d-flex align-items-center gap-2 flex-wrap">
-            <span className="small text-muted">Priority:</span>
+            <span className="small fw-medium text-secondary">Importance:</span>
             <select
               className="form-select form-select-sm"
               style={{ width: "auto" }}
               value={selectedPriority}
               onChange={(e) => onSelectPriority(e.target.value)}
-              aria-label="Filter by priority"
+              aria-label="Filter by importance"
             >
-              <option value="all">All</option>
-              {Object.entries(PRIORITY_LEVELS).map(([key, val]) => (
-                <option key={val} value={val}>
-                  {key.charAt(0) + key.slice(1).toLowerCase()}
-                </option>
-              ))}
+              <option value="all">Any</option>
+              <option value={PRIORITY_LEVELS.LOW}>Low</option>
+              <option value={PRIORITY_LEVELS.MEDIUM}>Normal</option>
+              <option value={PRIORITY_LEVELS.HIGH}>Important</option>
+              <option value={PRIORITY_LEVELS.URGENT}>Urgent</option>
             </select>
 
             {allCategories.length > 0 && (
               <>
-                <span className="small text-muted ms-sm-2">Category:</span>
+                <span className="small fw-medium text-secondary ms-sm-2">Group:</span>
                 {allCategories.map((cat) => {
                   const isCatActive = selectedCategory === cat;
                   return (
@@ -323,7 +322,7 @@ function TaskFilters({
 
           {allTags.length > 0 && (
             <div className="d-flex align-items-center gap-1 flex-wrap">
-              <span className="small text-muted me-1">Tags:</span>
+              <span className="small fw-medium text-secondary me-1">Labels:</span>
               {allTags.map((tag) => {
                 const isTagActive = selectedTag === tag;
                 return (
@@ -335,7 +334,7 @@ function TaskFilters({
                     }`}
                     onClick={() => onSelectTag(isTagActive ? null : tag)}
                   >
-                    #{tag}
+                    {tag}
                   </button>
                 );
               })}
@@ -356,7 +355,7 @@ function TaskFilters({
               onClick={onResetFilters}
             >
               <RiFilterOffLine size={14} />
-              <span>Reset filters</span>
+              <span>Show all tasks</span>
             </button>
           )}
         </div>
@@ -373,9 +372,9 @@ function TaskFilters({
       />
       <ConfirmModal
         isOpen={isClearModalOpen}
-        title="Clear Completed Tasks"
-        message={`Are you sure you want to remove all ${counts.completed} completed tasks?`}
-        confirmText="Clear Completed"
+        title="Remove Finished Tasks?"
+        message={`This will remove ${counts.completed} finished ${counts.completed === 1 ? "task" : "tasks"} from your list.`}
+        confirmText="Remove Finished"
         confirmVariant="danger"
         onConfirm={() => {
           onClearCompleted();
@@ -385,9 +384,9 @@ function TaskFilters({
       />
       <ConfirmModal
         isOpen={isClearAllModalOpen}
-        title="Clear All Tasks"
-        message={`Are you sure you want to permanently remove all ${counts.all} tasks? This action cannot be undone.`}
-        confirmText="Clear All"
+        title="Delete All Tasks?"
+        message={`Are you sure you want to permanently remove all ${counts.all} tasks? This cannot be undone.`}
+        confirmText="Delete All"
         confirmVariant="danger"
         onConfirm={() => {
           if (onClearAll) onClearAll();
