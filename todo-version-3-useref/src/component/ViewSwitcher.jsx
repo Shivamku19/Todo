@@ -2,16 +2,16 @@ import { RiListCheck, RiLayoutColumnLine, RiCalendarLine } from "react-icons/ri"
 
 const VIEW_MODES = [
   { key: "list", label: "List", icon: RiListCheck },
-  { key: "kanban", label: "Board", icon: RiLayoutColumnLine },
+  { key: "kanban", label: "Columns", icon: RiLayoutColumnLine },
   { key: "calendar", label: "Calendar", icon: RiCalendarLine },
 ];
 
 function ViewSwitcher({ viewMode, onViewChange }) {
   return (
     <div
-      className="view-switcher d-inline-flex p-1 rounded-3 bg-body-tertiary"
+      className="view-switcher d-inline-flex p-1 rounded-3 bg-body-tertiary border"
       role="tablist"
-      aria-label="Task view modes"
+      aria-label="Choose how to view tasks"
     >
       {VIEW_MODES.map((mode) => {
         const Icon = mode.icon;
@@ -26,7 +26,7 @@ function ViewSwitcher({ viewMode, onViewChange }) {
               isActive ? "bg-body shadow-sm text-primary fw-medium" : "text-secondary"
             }`}
             onClick={() => onViewChange(mode.key)}
-            title={`${mode.label} view`}
+            title={`Show as ${mode.label.toLowerCase()}`}
           >
             <Icon size={15} />
             <span className="d-none d-sm-inline small">{mode.label}</span>
