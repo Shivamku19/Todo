@@ -64,9 +64,12 @@
   border: 1px solid var(--border-color) !important;
 }
 
-[data-bs-theme="dark"] body,
+[data-bs-theme="dark"] body {
+  background-color: var(--bg-body);
+}
+
 [data-bs-theme="dark"] .todo-container {
-  background-color: var(--bg-card);
+  background-color: transparent;
 }
 
 .ring-active {
@@ -147,20 +150,21 @@ body,
 }
 
 body {
-  background-color: var(--bg-card);
+  background-color: var(--bg-body);
   color: var(--text-main);
   font-family: var(--font-family);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
 }
 
 .todo-container {
   width: 100%;
-  max-width: 100%;
+  max-width: 720px;
   min-height: 100vh;
-  margin: 0;
-  padding: 1.5rem 2.5rem 2.5rem;
-  background-color: var(--bg-card);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  background-color: transparent;
   border-radius: 0;
   border: none;
   box-shadow: none;
@@ -169,7 +173,7 @@ body {
 }
 
 .todo-container.todo-container-wide {
-  max-width: 100%;
+  max-width: 1140px;
 }
 
 .app-workspace-content {
@@ -340,8 +344,19 @@ body {
   position: relative;
   z-index: 1;
   border: 1px solid var(--border-color);
+  border-radius: var(--radius-md) !important;
   background-color: #ffffff;
   transition: border-color var(--transition-speed), box-shadow var(--transition-speed), background-color var(--transition-speed);
+}
+
+.task-input-form {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-subtle);
+}
+
+.simple-header-title {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 
 .todo-item-card.card-menu-open {
@@ -760,7 +775,7 @@ body {
 
 @media (min-width: 1200px) {
   .todo-container {
-    padding: 1.75rem 3rem 2.5rem;
+    padding: 2.5rem 1.5rem 3.5rem;
   }
 
   .modal-xl {
