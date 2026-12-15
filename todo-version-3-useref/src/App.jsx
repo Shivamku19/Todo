@@ -111,7 +111,7 @@ function AppContent() {
         setIsShortcutsOpen((prev) => !prev);
       } else if (e.key === "/" && !isInput) {
         e.preventDefault();
-        const searchInput = document.querySelector('input[type="search"], input[placeholder*="Search"]');
+        const searchInput = document.querySelector('input[aria-label="Find a task"], input[placeholder*="Find"]');
         searchInput?.focus();
       } else if ((e.key === "n" || e.key === "N") && !isInput) {
         e.preventDefault();
@@ -160,7 +160,7 @@ function AppContent() {
 
   useEffect(() => {
     const pendingCount = counts.active;
-    document.title = pendingCount > 0 ? `(${pendingCount}) Tasks - Todo App` : "Todo App";
+    document.title = pendingCount > 0 ? `(${pendingCount}) My To-Do List` : "My To-Do List";
   }, [counts.active]);
 
   const filteredItems = nonTrashedItems.filter((item) => {
@@ -255,24 +255,24 @@ function AppContent() {
   };
 
   const commands = [
-    { id: "new-task", label: "Create New Task", category: "Task", action: () => document.querySelector("input.todo")?.focus() },
-    { id: "search", label: "Focus Search Bar", category: "Search", action: () => document.querySelector('input[placeholder*="Search"]')?.focus() },
-    { id: "view-list", label: "Switch to List View", category: "View", action: () => setViewMode("list") },
-    { id: "view-kanban", label: "Switch to Kanban Board View", category: "View", action: () => setViewMode("kanban") },
-    { id: "view-calendar", label: "Switch to Calendar View", category: "View", action: () => setViewMode("calendar") },
+    { id: "new-task", label: "Add a New Task", category: "Task", action: () => document.querySelector("input.todo")?.focus() },
+    { id: "search", label: "Find a Task", category: "Search", action: () => document.querySelector('input[placeholder*="Find"]')?.focus() },
+    { id: "view-list", label: "Show as List", category: "View", action: () => setViewMode("list") },
+    { id: "view-kanban", label: "Show as Columns", category: "View", action: () => setViewMode("kanban") },
+    { id: "view-calendar", label: "Show as Calendar", category: "View", action: () => setViewMode("calendar") },
     { id: "filter-all", label: "Show All Tasks", category: "Filter", action: () => setFilter("all") },
-    { id: "filter-active", label: "Show Active Tasks", category: "Filter", action: () => setFilter("active") },
+    { id: "filter-active", label: "Show To-Do Tasks", category: "Filter", action: () => setFilter("active") },
     { id: "filter-today", label: "Show Tasks Due Today", category: "Filter", action: () => setFilter("today") },
     { id: "filter-overdue", label: "Show Overdue Tasks", category: "Filter", action: () => setFilter("overdue") },
     { id: "filter-starred", label: "Show Starred Tasks", category: "Filter", action: () => setFilter("starred") },
-    { id: "reset-filters", label: "Reset All Filters", category: "Filter", action: handleResetFilters },
-    { id: "toggle-select", label: "Toggle Multi-Select Mode", category: "Bulk", action: () => { setViewMode("list"); handleToggleSelectionMode(); } },
-    { id: "open-leaderboard", label: "Open National Focus Leaderboard (Top 3 Prizes)", category: "Competition", action: () => setIsLeaderboardOpen(true) },
-    { id: "toggle-music", label: "Play / Pause Focus Music", category: "Focus", action: toggleFocusMusic },
-    { id: "next-track", label: "Next Focus Music Track", category: "Focus", action: nextFocusTrack },
-    { id: "toggle-layer", label: "Toggle Ambient Sound Layer Mix", category: "Focus", action: toggleFocusLayer },
-    { id: "toggle-theme", label: "Toggle Light / Dark Theme", category: "Appearance", action: toggleTheme },
-    { id: "shortcuts", label: "Show Keyboard Shortcuts", category: "Help", action: () => setIsShortcutsOpen(true) },
+    { id: "reset-filters", label: "Show Everything (Clear Filters)", category: "Filter", action: handleResetFilters },
+    { id: "toggle-select", label: "Pick Multiple Tasks", category: "Actions", action: () => { setViewMode("list"); handleToggleSelectionMode(); } },
+    { id: "open-leaderboard", label: "Open Focus Leaderboard", category: "Tools", action: () => setIsLeaderboardOpen(true) },
+    { id: "toggle-music", label: "Play or Pause Music", category: "Music", action: toggleFocusMusic },
+    { id: "next-track", label: "Next Music Track", category: "Music", action: nextFocusTrack },
+    { id: "toggle-layer", label: "Toggle Extra Background Sound", category: "Music", action: toggleFocusLayer },
+    { id: "toggle-theme", label: "Switch Light / Dark Mode", category: "Look", action: toggleTheme },
+    { id: "shortcuts", label: "Show Keyboard Help", category: "Help", action: () => setIsShortcutsOpen(true) },
   ];
 
   const inProgressTasks = nonTrashedItems.filter(
