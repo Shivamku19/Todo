@@ -11,15 +11,22 @@ function BulkActionBar({
   onBulkPriority,
   onExitSelection,
 }) {
+  const PRIORITY_OPTIONS = [
+    { value: PRIORITY_LEVELS.LOW, label: "Low" },
+    { value: PRIORITY_LEVELS.MEDIUM, label: "Normal" },
+    { value: PRIORITY_LEVELS.HIGH, label: "Important" },
+    { value: PRIORITY_LEVELS.URGENT, label: "Urgent" },
+  ];
+
   return (
     <div
       className="bulk-action-bar d-flex align-items-center justify-content-between flex-wrap gap-2 p-2 px-3 rounded-3 border my-2"
       role="toolbar"
-      aria-label="Bulk task actions"
+      aria-label="Actions for selected tasks"
     >
       <div className="d-flex align-items-center gap-2 flex-wrap">
         <span className="fw-semibold small">
-          {selectedCount} selected
+          {selectedCount} picked
         </span>
         <button
           type="button"
@@ -27,7 +34,7 @@ function BulkActionBar({
           onClick={selectedCount === totalVisibleCount && totalVisibleCount > 0 ? onDeselectAll : onSelectAll}
           disabled={totalVisibleCount === 0}
         >
-          {selectedCount === totalVisibleCount && totalVisibleCount > 0 ? "Deselect all" : "Select all"}
+          {selectedCount === totalVisibleCount && totalVisibleCount > 0 ? "Clear all" : "Pick all"}
         </button>
       </div>
 
@@ -39,7 +46,7 @@ function BulkActionBar({
           onClick={onBulkComplete}
         >
           <RiCheckDoubleLine size={15} />
-          <span>Mark done</span>
+          <span>Mark finished</span>
         </button>
 
         <select
@@ -52,14 +59,14 @@ function BulkActionBar({
               onBulkPriority(e.target.value);
             }
           }}
-          aria-label="Set priority for selected tasks"
+          aria-label="Change importance for picked tasks"
         >
           <option value="" disabled>
-            Set priority...
+            Change importance...
           </option>
-          {Object.entries(PRIORITY_LEVELS).map(([key, val]) => (
-            <option key={val} value={val}>
-              {key.charAt(0) + key.slice(1).toLowerCase()}
+          {PRIORITY_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
             </option>
           ))}
         </select>
@@ -78,10 +85,10 @@ function BulkActionBar({
           type="button"
           className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
           onClick={onExitSelection}
-          title="Exit selection mode"
+          title="Stop picking multiple tasks"
         >
           <RiCloseLine size={15} />
-          <span>Done</span>
+          <span>Cancel</span>
         </button>
       </div>
     </div>

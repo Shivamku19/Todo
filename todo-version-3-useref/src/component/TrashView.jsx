@@ -8,12 +8,12 @@ function TrashView({ trashedItems = [] }) {
   const [isEmptyModalOpen, setIsEmptyModalOpen] = useState(false);
 
   return (
-    <div className="trash-view mt-3" role="region" aria-label="Trash">
+    <div className="trash-view mt-3" role="region" aria-label="Deleted tasks">
       <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <div>
-          <h6 className="fw-bold mb-0">Trash</h6>
+          <h6 className="fw-bold mb-0">Deleted Tasks</h6>
           <span className="text-muted small">
-            Restore deleted tasks or permanently remove them
+            Put tasks back on your list or remove them forever
           </span>
         </div>
         {trashedItems.length > 0 && (
@@ -23,14 +23,14 @@ function TrashView({ trashedItems = [] }) {
             onClick={() => setIsEmptyModalOpen(true)}
           >
             <RiDeleteBin2Line size={15} />
-            <span>Empty Trash</span>
+            <span>Delete All Forever</span>
           </button>
         )}
       </div>
 
       {trashedItems.length === 0 ? (
         <div className="text-center py-5 border rounded-3 text-muted small">
-          Trash is empty. Deleted tasks will appear here so you can restore them anytime.
+          No deleted tasks. Tasks you delete will stay here in case you change your mind.
         </div>
       ) : (
         <div className="d-flex flex-column gap-2">
@@ -53,17 +53,17 @@ function TrashView({ trashedItems = [] }) {
                     type="button"
                     className="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
                     onClick={() => restoreFromTrash(itemId)}
-                    title="Restore task"
+                    title="Put back on list"
                   >
                     <RiRestartLine size={15} />
-                    <span>Restore</span>
+                    <span>Put back</span>
                   </button>
                   <button
                     type="button"
                     className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
                     onClick={() => deleteItem(itemId)}
-                    title="Delete permanently"
-                    aria-label={`Permanently delete ${item.name}`}
+                    title="Delete forever"
+                    aria-label={`Delete ${item.name} forever`}
                   >
                     <RiDeleteBin5Line size={15} />
                   </button>
@@ -76,11 +76,11 @@ function TrashView({ trashedItems = [] }) {
 
       <ConfirmModal
         isOpen={isEmptyModalOpen}
-        title="Empty Trash"
-        message={`Permanently delete all ${trashedItems.length} task${
-          trashedItems.length === 1 ? "" : "s"
-        } in Trash? This cannot be undone.`}
-        confirmText="Empty Trash"
+        title="Delete All Forever?"
+        message={`Remove all ${trashedItems.length} deleted ${
+          trashedItems.length === 1 ? "task" : "tasks"
+        } forever? This cannot be undone.`}
+        confirmText="Delete Forever"
         confirmVariant="danger"
         onConfirm={() => {
           emptyTrash();

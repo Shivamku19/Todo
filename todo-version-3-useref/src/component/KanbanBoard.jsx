@@ -16,9 +16,16 @@ import HighlightText from "./HighlightText";
 
 const COLUMNS = [
   { key: TASK_STATUS.TODO, title: "To Do", accentClass: "kanban-col-todo" },
-  { key: TASK_STATUS.IN_PROGRESS, title: "In Progress", accentClass: "kanban-col-progress" },
-  { key: TASK_STATUS.DONE, title: "Done", accentClass: "kanban-col-done" },
+  { key: TASK_STATUS.IN_PROGRESS, title: "Working On", accentClass: "kanban-col-progress" },
+  { key: TASK_STATUS.DONE, title: "Finished", accentClass: "kanban-col-done" },
 ];
+
+const PRIORITY_LABELS = {
+  urgent: "Urgent",
+  high: "Important",
+  medium: "Normal",
+  low: "Low",
+};
 
 const PRIORITY_BADGE_MAP = {
   urgent: "bg-danger",
@@ -78,7 +85,7 @@ function KanbanBoard({ todoitems = [], searchQuery = "" }) {
   };
 
   return (
-    <div className="kanban-board row g-3 mt-1" role="region" aria-label="Kanban board">
+    <div className="kanban-board row g-3 mt-1" role="region" aria-label="Task columns">
       {COLUMNS.map((col, colIndex) => {
         const columnTasks = todoitems.filter((item) => getEffectiveStatus(item) === col.key);
 
@@ -150,10 +157,10 @@ function KanbanBoard({ todoitems = [], searchQuery = "" }) {
                           <span
                             className={`badge ${
                               PRIORITY_BADGE_MAP[priorityKey] || "bg-secondary"
-                            } text-uppercase`}
+                            }`}
                             style={{ fontSize: "0.65rem" }}
                           >
-                            {priorityKey}
+                            {PRIORITY_LABELS[priorityKey] || priorityKey}
                           </span>
                         </div>
 

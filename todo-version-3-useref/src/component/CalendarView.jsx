@@ -108,7 +108,7 @@ function CalendarView({ todoitems = [] }) {
           <h5 className="fw-bold mb-0">{monthLabel}</h5>
           {unscheduledCount > 0 && (
             <span className="badge bg-body-secondary text-muted">
-              {unscheduledCount} unscheduled
+              {unscheduledCount} without a date
             </span>
           )}
         </div>
