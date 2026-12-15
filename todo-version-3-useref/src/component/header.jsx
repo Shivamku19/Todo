@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   RiSunLine,
   RiMoonClearLine,
@@ -7,6 +7,8 @@ import {
   RiSearchLine,
   RiTimerLine,
   RiTrophyLine,
+  RiApps2Line,
+  RiArrowDownSLine,
 } from "react-icons/ri";
 import { useTheme } from "../context/theme-context";
 import { useFocusCompetition } from "../context/focus-competition-context";
@@ -24,6 +26,26 @@ function Header({
   const { userRank } = useFocusCompetition();
   const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   const [isFocusModalOpen, setIsFocusModalOpen] = useState(false);
+  const [showToolsMenu, setShowToolsMenu] = useState(false);
+  const toolsRef = useRef(null);
+
+  useEffect(() => {
+    if (!showToolsMenu) return undefined;
+    const handleOutside = (e) => {
+      if (toolsRef.current && !toolsRef.current.contains(e.target)) {
+        setShowToolsMenu(false);
+      }
+    };
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setShowToolsMenu(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [showToolsMenu]);
 
   const handleToggleSound = () => {
     const nextState = !soundOn;
@@ -31,89 +53,133 @@ function Header({
     setSoundEnabled(nextState);
   };
 
+  const statusText =
+    activeCount === 0
+      ? "All caught up"
+      : `${activeCount} ${activeCount === 1 ? "thing" : "things"} to do`;
+
   return (
     <>
-      <header className="d-flex align-items-center justify-content-between mb-3 gap-2">
-        <div className="d-flex align-items-center gap-2">
+      <header className="d-flex align-items-center justify-content-between mb-4 gap-2 flex-wrap">
+        <div className="d-flex align-items-center gap-3">
           <img
             src="/favicon.svg"
             alt=""
-            width="28"
-            height="28"
+            width="34"
+            height="34"
             className="flex-shrink-0"
             aria-hidden="true"
           />
-          <h1 className="head mb-0 fs-3 fw-bold">Tasks</h1>
-          {activeCount > 0 && (
-            <span className="small text-muted">
-              {activeCount} left
-            </span>
-          )}
+          <div>
+            <h1 className="simple-header-title mb-0 fs-3 fw-bold">My To-Do List</h1>
+            <div className="small text-muted">{statusText}</div>
+          </div>
         </div>
-        <div className="d-flex align-items-center gap-1">
+
+        <div className="d-flex align-items-center gap-2">
           <FocusMusicPlayer />
-          {onOpenLeaderboard && (
+
+          <div className="position-relative" ref={toolsRef}>
             <button
               type="button"
-              className="btn btn-sm d-inline-flex align-items-center gap-1 px-2 py-1 rounded-pill header-icon-btn btn-link text-decoration-none text-secondary"
-              onClick={onOpenLeaderboard}
-              title="National Focus Consistency Leaderboard (Top 3 win ₹1,500 / ₹1,000 / ₹500)"
-              aria-label="Open National Focus Leaderboard"
+              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1"
+              onClick={() => setShowToolsMenu((prev) => !prev)}
+              aria-expanded={showToolsMenu}
+              aria-label="Extra tools"
             >
-              <RiTrophyLine size={17} className="text-warning" />
-              {userRank > 0 && (
-                <span className="d-none d-sm-inline small fw-semibold text-body">
-                  #{userRank}
-                </span>
-              )}
+              <RiApps2Line size={15} />
+              <span className="small fw-medium">Tools</span>
+              <RiArrowDownSLine size={14} />
             </button>
-          )}
-          {focusTask && (
-            <button
-              type="button"
-              className="btn btn-sm btn-link text-decoration-none text-secondary p-2 header-icon-btn"
-              onClick={() => setIsFocusModalOpen(true)}
-              title={`Focus timer (${focusTask.name})`}
-              aria-label="Start Pomodoro focus timer"
-            >
-              <RiTimerLine size={18} />
-            </button>
-          )}
-          {onOpenCommandPalette && (
-            <button
-              type="button"
-              className="btn btn-sm btn-link text-decoration-none text-secondary p-2 header-icon-btn"
-              onClick={onOpenCommandPalette}
-              title="Quick Command Palette (Ctrl+K)"
-              aria-label="Open command palette"
-            >
-              <RiSearchLine size={18} />
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn btn-sm btn-link text-decoration-none p-2 header-icon-btn"
-            onClick={handleToggleSound}
-            title={soundOn ? "Mute sound effects" : "Enable sound effects"}
-            aria-label={soundOn ? "Mute sound effects" : "Enable sound effects"}
-          >
-            {soundOn ? (
-              <RiVolumeUpLine size={18} className="text-primary" />
-            ) : (
-              <RiVolumeMuteLine size={18} className="text-muted" />
+
+            {showToolsMenu && (
+              <div
+                className="dropdown-menu show dropdown-menu-end shadow p-1 mt-1"
+                style={{ minWidth: "215px", position: "absolute", right: 0, top: "100%", zIndex: 1045 }}
+              >
+                {focusTask && (
+                  <button
+                    type="button"
+                    className="dropdown-item rounded d-flex align-items-center gap-2 small py-2"
+                    onClick={() => {
+                      setIsFocusModalOpen(true);
+                      setShowToolsMenu(false);
+                    }}
+                  >
+                    <RiTimerLine size={16} className="text-danger" />
+                    <span>Focus Timer</span>
+                  </button>
+                )}
+                {onOpenLeaderboard && (
+                  <button
+                    type="button"
+                    className="dropdown-item rounded d-flex align-items-center justify-content-between gap-2 small py-2"
+                    onClick={() => {
+                      onOpenLeaderboard();
+                      setShowToolsMenu(false);
+                    }}
+                  >
+                    <span className="d-flex align-items-center gap-2">
+                      <RiTrophyLine size={16} className="text-warning" />
+                      <span>Focus Leaderboard</span>
+                    </span>
+                    {userRank > 0 && (
+                      <span className="badge bg-body-secondary text-body rounded-pill">
+                        #{userRank}
+                      </span>
+                    )}
+                  </button>
+                )}
+                {onOpenCommandPalette && (
+                  <button
+                    type="button"
+                    className="dropdown-item rounded d-flex align-items-center gap-2 small py-2"
+                    onClick={() => {
+                      onOpenCommandPalette();
+                      setShowToolsMenu(false);
+                    }}
+                  >
+                    <RiSearchLine size={16} className="text-primary" />
+                    <span>Quick Jump</span>
+                  </button>
+                )}
+                <div className="dropdown-divider my-1" />
+                <button
+                  type="button"
+                  className="dropdown-item rounded d-flex align-items-center justify-content-between gap-2 small py-2"
+                  onClick={handleToggleSound}
+                >
+                  <span className="d-flex align-items-center gap-2">
+                    {soundOn ? (
+                      <RiVolumeUpLine size={16} className="text-primary" />
+                    ) : (
+                      <RiVolumeMuteLine size={16} className="text-muted" />
+                    )}
+                    <span>Click Sounds</span>
+                  </span>
+                  <span className="small text-muted">{soundOn ? "On" : "Off"}</span>
+                </button>
+              </div>
             )}
-          </button>
+          </div>
+
           <button
             type="button"
-            className="btn btn-sm btn-link text-decoration-none p-2 header-icon-btn"
+            className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1"
             onClick={toggleTheme}
             title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            aria-label="Toggle dark mode"
+            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           >
             {theme === "dark" ? (
-              <RiSunLine size={18} className="text-warning" />
+              <>
+                <RiSunLine size={15} className="text-warning" />
+                <span className="d-none d-sm-inline small fw-medium">Light</span>
+              </>
             ) : (
-              <RiMoonClearLine size={18} className="text-secondary" />
+              <>
+                <RiMoonClearLine size={15} />
+                <span className="d-none d-sm-inline small fw-medium">Dark</span>
+              </>
             )}
           </button>
         </div>
