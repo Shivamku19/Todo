@@ -123,47 +123,65 @@ function Item1({ onnewitem }) {
 
         {showOptions && (
           <div className="mt-3 pt-3 border-top px-1">
-            <div className="mb-2">
-              <input
-                type="date"
-                className="inputdate form-control form-control-sm"
-                ref={duedateelement}
-                title="Due date"
-                aria-label="Due date"
-              />
-            </div>
-            <div className="row g-2 align-items-center">
-              <div className="col-6 col-md-3">
-                <input
-                  type="time"
-                  className="form-control form-control-sm"
-                  ref={duetimeelement}
-                  title="Due time (optional)"
-                  aria-label="Due time"
-                />
+            <div className="mb-3">
+              <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-1">
+                <label className="small fw-medium text-secondary mb-0">When is it due?</label>
+                <div className="d-flex align-items-center gap-1 flex-wrap">
+                  <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill" onClick={() => setQuickDueDate(0)}>
+                    Today
+                  </button>
+                  <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill" onClick={() => setQuickDueDate(1)}>
+                    Tomorrow
+                  </button>
+                  <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-2 rounded-pill" onClick={() => setQuickDueDate(7)}>
+                    Next week
+                  </button>
+                </div>
               </div>
-              <div className="col-6 col-md-3">
+              <div className="row g-2">
+                <div className="col-7 col-sm-6">
+                  <input
+                    type="date"
+                    className="inputdate form-control form-control-sm"
+                    ref={duedateelement}
+                    title="Due date"
+                    aria-label="Due date"
+                  />
+                </div>
+                <div className="col-5 col-sm-6">
+                  <input
+                    type="time"
+                    className="form-control form-control-sm"
+                    ref={duetimeelement}
+                    title="Optional time"
+                    aria-label="Due time"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="row g-2 mb-3">
+              <div className="col-12 col-sm-4">
+                <label className="small fw-medium text-secondary mb-1 d-block">How important?</label>
                 <select
                   className="form-select form-select-sm"
                   value={priority}
                   onChange={(e) => setPriority(e.target.value)}
-                  title="Priority"
-                  aria-label="Priority"
+                  aria-label="Importance"
                 >
-                  {Object.entries(PRIORITY_LEVELS).map(([key, val]) => (
-                    <option key={val} value={val}>
-                      {key.charAt(0) + key.slice(1).toLowerCase()} Priority
-                    </option>
-                  ))}
+                  <option value={PRIORITY_LEVELS.LOW}>Low</option>
+                  <option value={PRIORITY_LEVELS.MEDIUM}>Normal</option>
+                  <option value={PRIORITY_LEVELS.HIGH}>Important</option>
+                  <option value={PRIORITY_LEVELS.URGENT}>Urgent</option>
                 </select>
               </div>
-              <div className="col-6 col-md-3">
+              <div className="col-6 col-sm-4">
+                <label className="small fw-medium text-secondary mb-1 d-block">Group</label>
                 <select
                   className="form-select form-select-sm"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  title="Category"
-                  aria-label="Category"
+                  aria-label="Group"
                 >
                   {DEFAULT_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -172,42 +190,40 @@ function Item1({ onnewitem }) {
                   ))}
                 </select>
               </div>
-              <div className="col-6 col-md-3">
+              <div className="col-6 col-sm-4">
+                <label className="small fw-medium text-secondary mb-1 d-block">Repeat</label>
                 <select
                   className="form-select form-select-sm"
                   value={recurrence}
                   onChange={(e) => setRecurrence(e.target.value)}
-                  title="Repeat frequency"
                   aria-label="Repeat frequency"
                 >
-                  <option value={RECURRENCE_OPTIONS.NONE}>No Repeat</option>
-                  <option value={RECURRENCE_OPTIONS.DAILY}>Daily</option>
-                  <option value={RECURRENCE_OPTIONS.WEEKLY}>Weekly</option>
-                  <option value={RECURRENCE_OPTIONS.MONTHLY}>Monthly</option>
+                  <option value={RECURRENCE_OPTIONS.NONE}>Does not repeat</option>
+                  <option value={RECURRENCE_OPTIONS.DAILY}>Every day</option>
+                  <option value={RECURRENCE_OPTIONS.WEEKLY}>Every week</option>
+                  <option value={RECURRENCE_OPTIONS.MONTHLY}>Every month</option>
                 </select>
               </div>
             </div>
 
-            <div className="mt-2 d-flex align-items-center justify-content-between gap-2 flex-wrap">
-              <div className="d-flex align-items-center gap-1 flex-wrap">
-                <span className="small text-muted me-1">Due:</span>
-                <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-2" onClick={() => setQuickDueDate(0)}>
-                  Today
-                </button>
-                <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-2" onClick={() => setQuickDueDate(1)}>
-                  Tomorrow
-                </button>
-                <button type="button" className="btn btn-sm btn-outline-secondary py-0 px-2" onClick={() => setQuickDueDate(7)}>
-                  Next week
-                </button>
-              </div>
+            <div className="mb-3">
+              <label className="small fw-medium text-secondary mb-1 d-block">Notes (optional)</label>
+              <textarea
+                className="form-control form-control-sm"
+                rows="2"
+                placeholder="Write any extra details or reminders..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
 
-              <div className="input-group input-group-sm" style={{ maxWidth: "240px" }}>
-                <span className="input-group-text">#</span>
+            <div>
+              <label className="small fw-medium text-secondary mb-1 d-block">Labels (optional)</label>
+              <div className="input-group input-group-sm" style={{ maxWidth: "280px" }}>
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Add tag..."
+                  placeholder="e.g. home, bills, phone call"
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyDown={(e) => {
@@ -226,36 +242,25 @@ function Item1({ onnewitem }) {
                   Add
                 </button>
               </div>
-            </div>
-
-            {tags.length > 0 && (
-              <div className="mt-2 d-flex align-items-center gap-1 flex-wrap">
-                {tags.map((t) => (
-                  <span
-                    key={t}
-                    className="badge bg-secondary-subtle text-secondary border d-inline-flex align-items-center gap-1"
-                  >
-                    #{t}
-                    <button
-                      type="button"
-                      className="btn-close"
-                      style={{ fontSize: "0.55rem" }}
-                      onClick={() => handleRemoveTag(t)}
-                      aria-label={`Remove tag ${t}`}
-                    />
-                  </span>
-                ))}
-              </div>
-            )}
-
-            <div className="mt-2">
-              <textarea
-                className="form-control form-control-sm"
-                rows="2"
-                placeholder="Notes or details (optional)..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
+              {tags.length > 0 && (
+                <div className="mt-2 d-flex align-items-center gap-1 flex-wrap">
+                  {tags.map((t) => (
+                    <span
+                      key={t}
+                      className="badge bg-secondary-subtle text-secondary border d-inline-flex align-items-center gap-1"
+                    >
+                      {t}
+                      <button
+                        type="button"
+                        className="btn-close"
+                        style={{ fontSize: "0.55rem" }}
+                        onClick={() => handleRemoveTag(t)}
+                        aria-label={`Remove label ${t}`}
+                      />
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
