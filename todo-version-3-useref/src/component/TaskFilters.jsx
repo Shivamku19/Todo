@@ -6,7 +6,7 @@ import {
   RiFilterOffLine,
   RiCheckboxMultipleLine,
   RiFilter3Line,
-  RiMore2Fill,
+  RiArrowDownSLine,
   RiCheckDoubleLine,
   RiDeleteBin6Line,
   RiDeleteBin2Line,
@@ -64,9 +64,9 @@ function TaskFilters({
 
   const filters = [
     { key: "all", label: "All", count: counts.all },
-    { key: "active", label: "Active", count: counts.active },
+    { key: "active", label: "To Do", count: counts.active },
     { key: "today", label: "Today", count: counts.today || 0 },
-    { key: "completed", label: "Done", count: counts.completed },
+    { key: "completed", label: "Finished", count: counts.completed },
     ...((counts.overdue > 0 || currentFilter === "overdue")
       ? [{ key: "overdue", label: "Overdue", count: counts.overdue || 0, highlightDanger: true }]
       : []),
@@ -74,7 +74,7 @@ function TaskFilters({
       ? [{ key: "starred", label: "Starred", count: counts.starred || 0 }]
       : []),
     ...((counts.trash > 0 || currentFilter === "trash")
-      ? [{ key: "trash", label: "Trash", count: counts.trash || 0 }]
+      ? [{ key: "trash", label: "Deleted", count: counts.trash || 0 }]
       : []),
   ];
 
@@ -87,7 +87,7 @@ function TaskFilters({
   return (
     <div className="task-filters-section my-2">
       <div className="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div className="d-flex gap-1 flex-wrap align-items-center" role="group" aria-label="Task status filters">
+        <div className="d-flex gap-1 flex-wrap align-items-center" role="group" aria-label="Show tasks">
           {filters.map((f) => {
             const isActive = currentFilter === f.key;
             const btnClass = isActive
@@ -115,59 +115,63 @@ function TaskFilters({
           })}
         </div>
 
-        <div className="d-flex align-items-center gap-1">
+        <div className="d-flex align-items-center gap-2">
           <select
-            className="form-select form-select-sm border-0 bg-body-tertiary"
+            className="form-select form-select-sm border bg-body"
             style={{ width: "auto" }}
             value={sortBy}
             onChange={(e) => onSortChange(e.target.value)}
-            title="Sort tasks"
-            aria-label="Sort tasks"
+            title="Order tasks by"
+            aria-label="Order tasks by"
           >
-            <option value="default">Sort: Default</option>
-            <option value="manual">Custom Order</option>
-            <option value="newest">Newest</option>
-            <option value="dueDate">Due Date</option>
-            <option value="priority">Priority</option>
-            <option value="name">A–Z</option>
+            <option value="default">Order: Default</option>
+            <option value="manual">Custom order</option>
+            <option value="newest">Newest first</option>
+            <option value="dueDate">Due soonest</option>
+            <option value="priority">Most important</option>
+            <option value="name">A to Z</option>
           </select>
-
-          <button
-            type="button"
-            className={`btn btn-sm d-inline-flex align-items-center gap-1 ${
-              showMoreFilters || secondaryFilterCount > 0 ? "btn-primary" : "filter-pill-inactive"
-            }`}
-            onClick={() => setShowMoreFilters((prev) => !prev)}
-            title="Filter by priority, category, or tag"
-            aria-expanded={showMoreFilters}
-          >
-            <RiFilter3Line size={15} />
-            {secondaryFilterCount > 0 && (
-              <span className="badge bg-white text-dark rounded-pill" style={{ fontSize: "0.65rem" }}>
-                {secondaryFilterCount}
-              </span>
-            )}
-          </button>
 
           <div className="position-relative" ref={menuRef}>
             <button
               type="button"
-              className={`btn btn-sm d-inline-flex align-items-center ${
-                isSelectionMode ? "btn-primary" : "filter-pill-inactive"
+              className={`btn btn-sm d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 ${
+                isSelectionMode || showMoreFilters || secondaryFilterCount > 0
+                  ? "btn-primary"
+                  : "btn-outline-secondary"
               }`}
               onClick={() => setShowActionsMenu((prev) => !prev)}
-              title="More actions & tools"
-              aria-label="More actions and tools"
+              title="More options"
+              aria-label="More options"
               aria-expanded={showActionsMenu}
             >
-              <RiMore2Fill size={16} />
+              <span>More</span>
+              {secondaryFilterCount > 0 && (
+                <span className="badge bg-white text-dark rounded-pill" style={{ fontSize: "0.65rem" }}>
+                  {secondaryFilterCount}
+                </span>
+              )}
+              <RiArrowDownSLine size={14} />
             </button>
 
             {showActionsMenu && (
               <div
-                className="dropdown-menu show dropdown-menu-end shadow-sm p-1"
-                style={{ minWidth: "205px", position: "absolute", right: 0, top: "100%", zIndex: 1030 }}
+                className="dropdown-menu show dropdown-menu-end shadow p-1 mt-1"
+                style={{ minWidth: "230px", position: "absolute", right: 0, top: "100%", zIndex: 1030 }}
               >
+                <button
+                  type="button"
+                  className="dropdown-item rounded d-flex align-items-center justify-content-between gap-2 small py-2"
+                  onClick={() => {
+                    setShowMoreFilters((prev) => !prev);
+                    setShowActionsMenu(false);
+                  }}
+                >
+                  <span className="d-flex align-items-center gap-2">
+                    <RiFilter3Line size={15} />
+                    <span>{showMoreFilters ? "Hide extra filters" : "Filter by group or importance"}</span>
+                  </span>
+                </button>
                 {counts.all > 0 && onToggleSelectionMode && (
                   <button
                     type="button"
@@ -178,7 +182,7 @@ function TaskFilters({
                     }}
                   >
                     <RiCheckboxMultipleLine size={15} />
-                    <span>{isSelectionMode ? "Exit Select Mode" : "Select Multiple"}</span>
+                    <span>{isSelectionMode ? "Stop picking multiple" : "Pick multiple tasks"}</span>
                   </button>
                 )}
                 {counts.all > 0 && (
@@ -191,9 +195,10 @@ function TaskFilters({
                     }}
                   >
                     <RiCheckDoubleLine size={15} />
-                    <span>{allCompleted ? "Unmark All Done" : "Mark All Done"}</span>
+                    <span>{allCompleted ? "Mark all unfinished" : "Mark all finished"}</span>
                   </button>
                 )}
+                <div className="dropdown-divider my-1" />
                 <button
                   type="button"
                   className="dropdown-item rounded d-flex align-items-center gap-2 small py-2"
@@ -203,7 +208,7 @@ function TaskFilters({
                   }}
                 >
                   <RiBarChartBoxLine size={15} className="text-primary" />
-                  <span>Insights & Analytics</span>
+                  <span>Progress summary</span>
                 </button>
                 <button
                   type="button"
@@ -214,7 +219,7 @@ function TaskFilters({
                   }}
                 >
                   <RiDatabase2Line size={15} />
-                  <span>Backup & Export</span>
+                  <span>Save or load backup</span>
                 </button>
                 <button
                   type="button"
@@ -225,7 +230,7 @@ function TaskFilters({
                   }}
                 >
                   <RiPrinterLine size={15} />
-                  <span>Print Checklist</span>
+                  <span>Print list</span>
                 </button>
                 {onOpenShortcuts && (
                   <button
@@ -237,7 +242,7 @@ function TaskFilters({
                     }}
                   >
                     <RiKeyboardLine size={15} />
-                    <span>Keyboard Shortcuts</span>
+                    <span>Keyboard help</span>
                   </button>
                 )}
                 {(counts.completed > 0 || (counts.all > 0 && onClearAll)) && (
@@ -253,7 +258,7 @@ function TaskFilters({
                     }}
                   >
                     <RiDeleteBin6Line size={15} />
-                    <span>Clear Completed</span>
+                    <span>Remove finished tasks</span>
                   </button>
                 )}
                 {counts.all > 0 && onClearAll && (
@@ -266,7 +271,7 @@ function TaskFilters({
                     }}
                   >
                     <RiDeleteBin2Line size={15} />
-                    <span>Clear All Tasks</span>
+                    <span>Delete all tasks</span>
                   </button>
                 )}
               </div>
