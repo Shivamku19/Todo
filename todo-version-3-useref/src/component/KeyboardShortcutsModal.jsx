@@ -4,14 +4,14 @@ function KeyboardShortcutsModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   const shortcuts = [
-    { key: "Ctrl+K", description: "Open quick Command Palette" },
-    { key: "N", description: "Focus new task input field" },
-    { key: "/", description: "Focus search bar" },
-    { key: "M", description: "Play / Pause Focus Music" },
-    { key: "L", description: "Open National Focus Leaderboard" },
-    { key: "?", description: "Open keyboard shortcuts guide" },
-    { key: "Esc", description: "Close dialogs and clear focus" },
-    { key: "Enter", description: "Save inline task edit or add task" },
+    { key: "Ctrl+K", description: "Open Quick Jump menu" },
+    { key: "N", description: "Type a new task" },
+    { key: "/", description: "Find a task" },
+    { key: "M", description: "Play or pause background music" },
+    { key: "L", description: "Open Focus Leaderboard" },
+    { key: "?", description: "Show this help window" },
+    { key: "Esc", description: "Close open windows" },
+    { key: "Enter", description: "Save or add task" },
   ];
 
   return (

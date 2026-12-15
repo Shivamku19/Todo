@@ -68,7 +68,7 @@ function CommandPaletteModal({ isOpen, onClose, commands = [] }) {
       style={{ backgroundColor: "rgba(0, 0, 0, 0.5)", zIndex: 1075 }}
       role="dialog"
       aria-modal="true"
-      aria-label="Command Palette"
+      aria-label="Quick Actions"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -81,14 +81,14 @@ function CommandPaletteModal({ isOpen, onClose, commands = [] }) {
               ref={inputRef}
               type="text"
               className="form-control border-0 shadow-none px-0"
-              placeholder="Type a command or jump to..."
+              placeholder="What would you like to do?"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
                 setActiveIndex(0);
               }}
               onKeyDown={handleKeyDown}
-              aria-label="Command palette search"
+              aria-label="Quick actions search"
             />
             <kbd className="bg-body-secondary text-muted border px-2 py-0 rounded small ms-2">
               Esc

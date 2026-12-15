@@ -92,7 +92,7 @@ function DataBackupModal({ isOpen, onClose }) {
           <div className="modal-header">
             <h5 className="modal-title d-flex align-items-center gap-2">
               <RiFileTextLine className="text-primary" />
-              Backup & Restore Tasks
+              Save or Load Your List
             </h5>
             <button
               type="button"
@@ -103,9 +103,9 @@ function DataBackupModal({ isOpen, onClose }) {
           </div>
           <div className="modal-body">
             <div className="mb-4">
-              <h6 className="fw-semibold">Export Tasks</h6>
+              <h6 className="fw-semibold">Save a Copy</h6>
               <p className="text-muted small mb-2">
-                Download your current tasks ({todoItems.length} items) as a JSON backup or CSV spreadsheet.
+                Download your {todoItems.length} {todoItems.length === 1 ? "task" : "tasks"} as a backup file or spreadsheet.
               </p>
               <div className="d-flex flex-wrap gap-2">
                 <button
@@ -115,7 +115,7 @@ function DataBackupModal({ isOpen, onClose }) {
                   disabled={todoItems.length === 0}
                 >
                   <RiDownload2Line size={18} />
-                  <span>Export JSON Backup</span>
+                  <span>Save Backup File</span>
                 </button>
                 <button
                   type="button"
@@ -124,7 +124,7 @@ function DataBackupModal({ isOpen, onClose }) {
                   disabled={todoItems.length === 0}
                 >
                   <RiFileExcel2Line size={18} />
-                  <span>Export CSV</span>
+                  <span>Download Spreadsheet</span>
                 </button>
               </div>
             </div>
@@ -132,9 +132,9 @@ function DataBackupModal({ isOpen, onClose }) {
             <hr />
 
             <div className="mb-2">
-              <h6 className="fw-semibold">Import Tasks</h6>
+              <h6 className="fw-semibold">Load a Backup</h6>
               <p className="text-muted small mb-2">
-                Restore or import tasks from a previously saved JSON backup file.
+                Bring back tasks from a backup file you saved earlier.
               </p>
               <div className="form-check mb-3">
                 <input
@@ -145,7 +145,7 @@ function DataBackupModal({ isOpen, onClose }) {
                   onChange={(e) => setReplaceExisting(e.target.checked)}
                 />
                 <label className="form-check-label small" htmlFor="replaceCheck">
-                  Replace all existing tasks (uncheck to merge)
+                  Replace my current tasks (leave unchecked to add to them)
                 </label>
               </div>
               <input
@@ -161,7 +161,7 @@ function DataBackupModal({ isOpen, onClose }) {
                 onClick={() => fileInputRef.current?.click()}
               >
                 <RiUpload2Line size={18} />
-                <span>Select JSON File</span>
+                <span>Choose Backup File</span>
               </button>
             </div>
           </div>

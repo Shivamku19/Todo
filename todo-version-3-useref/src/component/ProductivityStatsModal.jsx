@@ -73,7 +73,7 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
           <div className="modal-header border-0 pb-0 justify-content-between">
             <div className="d-flex align-items-center gap-2">
               <RiBarChartBoxLine size={24} className="text-primary" />
-              <h5 className="modal-title fw-bold mb-0">Productivity Insights & Analytics</h5>
+              <h5 className="modal-title fw-bold mb-0">Your Progress Summary</h5>
             </div>
             <button
               type="button"
@@ -90,33 +90,33 @@ function ProductivityStatsModal({ isOpen, onClose, todoItems = [] }) {
             <div className="row g-3 mb-4">
               <div className="col-md-3 col-6">
                 <div className="p-3 rounded bg-body-tertiary border text-center h-100">
-                  <div className="text-muted small">Completion Rate</div>
+                  <div className="text-muted small">Tasks Finished</div>
                   <div className="fs-3 fw-bold text-success my-1">{completionRate}%</div>
-                  <div className="small text-muted">{completed}/{total} done · {active} active</div>
+                  <div className="small text-muted">{completed} of {total} done · {active} left</div>
                 </div>
               </div>
 
               <div className="col-md-3 col-6">
                 <div className="p-3 rounded bg-body-tertiary border text-center h-100">
-                  <div className="text-muted small">Focus Time</div>
-                  <div className="fs-3 fw-bold text-danger my-1">🍅 {totalPomodoros}</div>
+                  <div className="text-muted small">Focus Sessions</div>
+                  <div className="fs-3 fw-bold text-danger my-1">{totalPomodoros}</div>
                   <div className="small text-muted">~{focusHours} hrs ({totalFocusMinutes}m)</div>
                 </div>
               </div>
 
               <div className="col-md-3 col-6">
                 <div className="p-3 rounded bg-body-tertiary border text-center h-100">
-                  <div className="text-muted small">Subtasks Progress</div>
+                  <div className="text-muted small">Steps Finished</div>
                   <div className="fs-3 fw-bold text-primary my-1">{subtaskRate}%</div>
-                  <div className="small text-muted">{completedSubtasks}/{allSubtasks.length} items</div>
+                  <div className="small text-muted">{completedSubtasks} of {allSubtasks.length} steps</div>
                 </div>
               </div>
 
               <div className="col-md-3 col-6">
                 <div className="p-3 rounded bg-body-tertiary border text-center h-100">
-                  <div className="text-muted small">Starred / Pinned</div>
+                  <div className="text-muted small">Starred Tasks</div>
                   <div className="fs-3 fw-bold text-warning my-1">⭐ {pinnedCount}</div>
-                  <div className="small text-muted">High priority focus</div>
+                  <div className="small text-muted">Pinned at top</div>
                 </div>
               </div>
             </div>

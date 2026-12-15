@@ -134,7 +134,7 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
           <div className="modal-header border-0 pb-0 justify-content-between">
             <div className="d-flex align-items-center gap-2">
               <RiTimerLine size={22} className="text-danger" />
-              <h5 className="modal-title fw-bold mb-0">Pomodoro Focus Timer</h5>
+              <h5 className="modal-title fw-bold mb-0">Focus Timer</h5>
             </div>
             <button
               type="button"
@@ -153,7 +153,7 @@ function PomodoroModal({ isOpen, onClose, task, onFocusSessionComplete }) {
                 <span className="fw-semibold text-body">{task.name}</span>
                 {task.pomodoros > 0 && (
                   <span className="badge bg-danger text-white ms-2">
-                    🍅 {task.pomodoros} completed
+                    {task.pomodoros} finished
                   </span>
                 )}
               </div>
