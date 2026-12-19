@@ -1,5 +1,8 @@
 # 📝 React Todo App (Advanced Architecture)
 
+[![CI](https://github.com/Shivamku19/Todo/actions/workflows/ci.yml/badge.svg)](https://github.com/Shivamku19/Todo/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
 A responsive, feature-rich Todo and task productivity application built with **React 19**, **Vite**, and **Bootstrap 5**.
 
 ---
